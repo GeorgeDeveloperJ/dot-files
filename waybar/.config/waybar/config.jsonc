@@ -1,0 +1,25 @@
+{
+  "layer": "top",
+  "modules-left": ["pulseaudio", "cava"],
+  "modules-center": ["clock", "hyprland/workspaces", "clock#right"],
+  "modules-right": ["battery"],
+  "battery": {
+    "format": "{capacity}% {icon}",
+    "format-icons": ["", "", "", "", ""]
+  },
+  "clock": {
+    "format-alt": "{:%a, %d. %b  %H:%M}"
+  },
+  "hyprland/workspaces": {
+    "format": "{name}: {icon}",
+    "format-icons": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "active": "",
+      "default": ""
+    }
+  }
+}
