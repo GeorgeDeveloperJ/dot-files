@@ -1,0 +1,44 @@
+# Run fastfetch before Powerlevel10k instant prompt so output is not captured as an initialization warning
+fastfetch
+
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# Oh My Zsh configuration
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# Plugins
+plugins=(
+  z
+  git
+  npm
+  docker
+  kubectl
+  python
+  pip
+  sudo
+  you-should-use
+  colored-man-pages
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+  command-not-found
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# User environment & PATH
+export PATH="/home/george_santana/.local/bin:$PATH"
+
+# Google Cloud SDK
+if [ -f '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc' ]; then
+  . '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc'
+fi
+if [ -f '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then
+  . '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc'
+fi
+
+# Powerlevel10k configuration
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
