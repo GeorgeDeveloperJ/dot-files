@@ -42,3 +42,8 @@ fi
 
 # Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Caelestia Dynamic Colors
+if [ -f ~/.local/state/caelestia/sequences.txt ]; then
+    cat ~/.local/state/caelestia/sequences.txt
+fi
