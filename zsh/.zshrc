@@ -32,6 +32,10 @@ source $ZSH/oh-my-zsh.sh
 # User environment & PATH
 export PATH="/home/george_santana/.local/bin:$PATH"
 
+# Aliases
+alias ssh="kitty +kitten ssh"
+alias cat="bat"
+
 # Google Cloud SDK
 if [ -f '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc' ]; then
   . '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc'
