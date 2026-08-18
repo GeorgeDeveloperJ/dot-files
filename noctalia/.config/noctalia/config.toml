@@ -1,0 +1,49 @@
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+
+[theme]
+source = "builtin"
+builtin = "Tokyo-Night"
+mode = "dark"
+
+[bar.default]
+auto_hide = true
+reserve_space = false
+start = [ "launcher", "privacy", "input_volume", "media" ]
+center = [ "clock", "workspaces", "clock_min" ]
+end = [
+    "tray",
+    "notifications",
+    "clipboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "control-center",
+    "session"
+]
+
+[notification]
+duration = 15000
+position = "top_right"
+offset_x = 16
+offset_y = 16
+max_visible = 4
+border = true
+
+[widget.network]
+enabled = false
+
+[widget.clipboard]
+enabled = false
+
+[widget.audio_visualizer]
+enabled = true
+width = 72
+bands = 20
+mirrored = true
+centered = true
+show_when_idle = false
+color_1 = "primary"
+color_2 = "secondary"
