@@ -54,3 +54,8 @@ window#waybar {
   font-size: 0.7rem;
   letter-spacing: 1px;
 }
+
+#cpu {
+  margin: 0 15px;
+}
+
