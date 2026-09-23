@@ -61,7 +61,7 @@ interactive_menu() {
   printf " 3) Stow Configurations\n"
   printf " 4) Setup Zsh & Plugins\n"
   printf " 5) Exit\n"
-  printf "----------------------------------------\n"
+  printf '%s\n' "----------------------------------------"
   printf "Enter choice [1-5]: "
 
   read -r choice
