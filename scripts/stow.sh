@@ -104,12 +104,26 @@ stow_package() {
   fi
 }
 
+CLI_PACKAGES="nvim zsh fastfetch"
+ALL_PACKAGES="cava fastfetch hyprland kitty noctalia nvim zsh"
+
 main() {
   check_stow || exit 1
 
-  packages_to_stow="$*"
+  case "$1" in
+    --cli|-c)
+      packages_to_stow="$CLI_PACKAGES"
+      ;;
+    --desktop|-d|--all|-a)
+      packages_to_stow="$ALL_PACKAGES"
+      ;;
+    *)
+      packages_to_stow="$*"
+      ;;
+  esac
+
   if [ -z "$packages_to_stow" ]; then
-    packages_to_stow="$DEFAULT_PACKAGES"
+    packages_to_stow="$ALL_PACKAGES"
   fi
 
   log_info "Dotfiles directory: $DOTFILES_DIR"
