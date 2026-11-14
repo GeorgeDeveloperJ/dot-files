@@ -40,6 +40,13 @@ if [ -f '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc' ]; 
   . '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc'
 fi
 
+export EDITOR="nvim"
+export VISUAL="nvim"
+
+alias cat="bat"
+alias hibernate="systemctl hibernate"
+alias sync-skills='cd ~/.gemini/config/skills && git pull --rebase && git add . && git commit -m "update skills $(date +%F)" && git push && cd -'
+
 # Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
@@ -47,3 +54,10 @@ fi
 if [ -f ~/.local/state/caelestia/sequences.txt ]; then
     cat ~/.local/state/caelestia/sequences.txt
 fi
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
+export LIBVIRT_DEFAULT_URI="qemu:///system"

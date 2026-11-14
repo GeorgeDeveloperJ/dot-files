@@ -10,5 +10,8 @@ export XDG_CURRENT_DESKTOP=Hyprland
 export XDG_SESSION_TYPE=wayland
 export XDG_SESSION_DESKTOP=Hyprland
 
+# Let Aquamarine detect the GPU; card numbers can change between boots.
+unset AQ_DRM_DEVICES
+
 # ############# Others #############
 export _JAVA_AWT_WM_NONREPARENTING=1
