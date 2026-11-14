@@ -1,0 +1,10 @@
+# Machine-local Hyprland files (generated/copied per host by setup.sh)
+hyprland/.config/hypr/overrides.lua
+hyprland/.config/hypr/user.lua
+hyprland/.config/hypr/scheme/current.lua
+
+# OS / editor noise
+.DS_Store
+*.swp
+*.swo
+*~

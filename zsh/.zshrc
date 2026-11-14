@@ -1,5 +1,5 @@
 # Run fastfetch before Powerlevel10k instant prompt so output is not captured as an initialization warning
-fastfetch
+command -v fastfetch >/dev/null 2>&1 && fastfetch
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -30,20 +30,21 @@ plugins=(
 source $ZSH/oh-my-zsh.sh
 
 # User environment & PATH
-export PATH="/home/george_santana/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # Google Cloud SDK
-if [ -f '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc' ]; then
-  . '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc'
+if [ -f "$HOME/Downloads/google-cloud-sdk/path.zsh.inc" ]; then
+  . "$HOME/Downloads/google-cloud-sdk/path.zsh.inc"
 fi
-if [ -f '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then
-  . '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc'
+if [ -f "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc" ]; then
+  . "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc"
 fi
 
 export EDITOR="nvim"
 export VISUAL="nvim"
+export LIBVIRT_DEFAULT_URI="qemu:///system"
 
-alias cat="bat"
+command -v bat >/dev/null 2>&1 && alias cat="bat"
 alias hibernate="systemctl hibernate"
 alias sync-skills='cd ~/.gemini/config/skills && git pull --rebase && git add . && git commit -m "update skills $(date +%F)" && git push && cd -'
 
@@ -58,15 +59,3 @@ alias ts-get="tailscale file get ."
 
 # Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-# Caelestia Dynamic Colors
-if [ -f ~/.local/state/caelestia/sequences.txt ]; then
-    cat ~/.local/state/caelestia/sequences.txt
-fi
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/home/george_santana/Downloads/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/george_santana/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
-export LIBVIRT_DEFAULT_URI="qemu:///system"

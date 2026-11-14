@@ -21,10 +21,14 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("noctalia")
 
 	-- Password manager daemon
-	hl.exec_cmd("bitwarden-desktop")
+	if vars.enableBitwarden then
+		hl.exec_cmd("bitwarden-desktop")
+	end
 
-  -- Wallpaper manager daemon
-  hl.exec_cmd("waywallen --no-ui")
+	-- Wallpaper manager daemon
+	if vars.enableWaywallen then
+		hl.exec_cmd("waywallen --no-ui")
+	end
 end)
 
 -- Resizer listeners

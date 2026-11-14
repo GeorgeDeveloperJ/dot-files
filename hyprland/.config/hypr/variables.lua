@@ -58,6 +58,16 @@ return {
     cursorSize                 = 24,
     sleepGestureCmd            = "systemctl suspend-then-hibernate",
 
+    -- Machine profile / feature toggles (overridden per host in overrides.lua)
+    enableAnimations           = true,
+    enableWaywallen            = true,
+    enableBitwarden            = true,
+    enableLaptopDisplayToggle  = false,
+
+    -- Monitors & workspace routing (nil = generic fallback monitor, no pinned workspaces)
+    monitors                   = nil,
+    workspaceMonitors          = nil,
+
     ------------------
     ---- KEYBINDS ----
     ------------------

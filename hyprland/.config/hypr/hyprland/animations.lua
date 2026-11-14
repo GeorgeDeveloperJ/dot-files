@@ -1,6 +1,8 @@
+local vars = require("variables")
+
 hl.config({
     animations = {
-        enabled = true,
+        enabled = vars.enableAnimations,
     },
 })
 

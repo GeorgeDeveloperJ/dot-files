@@ -278,20 +278,12 @@ create_tag(todo_app_tag, { workspace = "special:todo" })
 hl.workspace_rule({ workspace = "w[tv1]s[false]", gaps_out = vars.singleWindowGapsOut })
 hl.workspace_rule({ workspace = "f[1]s[false]", gaps_out = vars.singleWindowGapsOut })
 
--- Dual-monitor workspace routing
--- KTC External Monitor (HDMI-A-1): Workspaces 1-5 (Browser, Code, Office, Media, Games)
-hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-1", default = true })
-hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "3", monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "4", monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "5", monitor = "HDMI-A-1" })
-
--- Laptop Screen (eDP-1): Workspaces 6-10 (Comms/Chat, General)
-hl.workspace_rule({ workspace = "6", monitor = "eDP-1", default = true })
-hl.workspace_rule({ workspace = "7", monitor = "eDP-1" })
-hl.workspace_rule({ workspace = "8", monitor = "eDP-1" })
-hl.workspace_rule({ workspace = "9", monitor = "eDP-1" })
-hl.workspace_rule({ workspace = "10", monitor = "eDP-1" })
+-- Host-specific workspace-to-monitor routing (optional, configured in overrides.lua)
+if type(vars.workspaceMonitors) == "table" then
+    for _, rule in ipairs(vars.workspaceMonitors) do
+        hl.workspace_rule(rule)
+    end
+end
 
 
 ---------------------
@@ -302,8 +294,8 @@ hl.layer_rule({ match = { namespace = "hyprpicker" }, animation = "fade" })     
 hl.layer_rule({ match = { namespace = "logout_dialog" }, animation = "fade" })              -- wlogout
 hl.layer_rule({ match = { namespace = "selection" }, animation = "fade" })                  -- slurp
 hl.layer_rule({ match = { namespace = "wayfreeze" }, animation = "fade" })                  -- wayfreeze
-hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blur = true }) -- Fuzzel
+hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blur = vars.blurEnabled }) -- Fuzzel
 
 -- Noctalia surfaces
-hl.layer_rule({ match = { namespace = "noctalia.*" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "noctalia.*" }, blur = vars.blurEnabled, ignore_alpha = 0.5 })
 hl.window_rule({ match = { class = "dev.noctalia.Noctalia" }, float = true })

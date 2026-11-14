@@ -8,9 +8,7 @@
           "btop",
           "-T",
           "btop",
-          "fish",
-          "-C",
-          "exec btop"
+          "btop"
         ]
       }
     }

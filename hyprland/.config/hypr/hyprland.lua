@@ -41,28 +41,21 @@ end
 maybe_copy(hypr .. "/scheme/default.lua", hypr .. "/scheme/current.lua")
 
 -- User variables
+local vars = require("variables")
 maybe_create(hypr .. "/overrides.lua", "return {}\n")
 local overrides = require("overrides")
 if type(overrides) == "table" then
-    local vars = require("variables")
     for k, v in pairs(overrides) do
         vars[k] = v
     end
 end
 
--- Monitors
-hl.monitor({
-    output   = "HDMI-A-1",
-    mode     = "1920x1080@99.65",
-    position = "1920x0",
-    scale    = 1,
-})
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "preferred",
-    position = "0x0",
-    scale    = 1,
-})
+-- Monitors (host-specific list from overrides.lua, plus generic fallback)
+if type(vars.monitors) == "table" then
+    for _, m in ipairs(vars.monitors) do
+        hl.monitor(m)
+    end
+end
 hl.monitor({
     output   = "",
     mode     = "preferred",

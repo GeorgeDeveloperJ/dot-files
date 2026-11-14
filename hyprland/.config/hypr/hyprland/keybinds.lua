@@ -227,21 +227,23 @@ create_bind(
 )
 
 -- Display toggle (Laptop screen eDP-1)
-local function toggle_edp()
-    local monitors = hl.get_monitors()
-    local edp_active = false
-    for _, m in ipairs(monitors) do
-        if m.name == "eDP-1" then
-            edp_active = true
-            break
+if vars.enableLaptopDisplayToggle then
+    local function toggle_edp()
+        local monitors = hl.get_monitors()
+        local edp_active = false
+        for _, m in ipairs(monitors) do
+            if m.name == "eDP-1" then
+                edp_active = true
+                break
+            end
+        end
+        if edp_active then
+            hl.monitor({ output = "eDP-1", disabled = true })
+            os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen disabled" &')
+        else
+            hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false })
+            os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen enabled" &')
         end
     end
-    if edp_active then
-        hl.monitor({ output = "eDP-1", disabled = true })
-        os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen disabled" &')
-    else
-        hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false })
-        os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen enabled" &')
-    end
+    create_bind({ "SUPER + F7", "XF86Display" }, toggle_edp)
 end
-create_bind({ "SUPER + F7", "XF86Display" }, toggle_edp)
