@@ -47,6 +47,15 @@ alias cat="bat"
 alias hibernate="systemctl hibernate"
 alias sync-skills='cd ~/.gemini/config/skills && git pull --rebase && git add . && git commit -m "update skills $(date +%F)" && git push && cd -'
 
+# Tailscale shortcuts
+alias ts="tailscale"
+alias tss="tailscale status"
+alias tsup="sudo tailscale up --accept-routes"
+alias ts-exit="sudo tailscale set --exit-node=homelab"
+alias ts-noexit="sudo tailscale set --exit-node="
+alias ts-drop="tailscale file cp"
+alias ts-get="tailscale file get ."
+
 # Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 

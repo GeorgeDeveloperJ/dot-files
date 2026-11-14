@@ -61,3 +61,23 @@ bash ~/.dotfiles/scripts/setup-firewalld.sh
   nmcli connection modify "<Home-WiFi-SSID>" connection.zone home
   ```
 
+# Tailscale & SSH Setup
+
+Tailscale client helpers and OpenSSH configurations are managed through dotfiles:
+
+```sh
+# Setup/verify Tailscale system service and route acceptance
+bash ~/.dotfiles/scripts/setup-tailscale.sh
+
+# Link SSH config to ~/.ssh/config via Stow
+stow --target="$HOME" ssh
+```
+
+- **SSH Hosts**: Pre-configured for `homelab`, `laila`, `sabrina`, and `laila-rdp` (RDP tunnel).
+- **Shell shortcuts (`ts`)**:
+  - `tss`: View peers and connection status (`tailscale status`)
+  - `ts-exit`: Route traffic through home exit node (`tailscale set --exit-node=homelab`)
+  - `ts-noexit`: Turn off exit node
+  - `ts-drop` / `ts-get`: Peer-to-peer file transfer (`taildrop`)
+
+

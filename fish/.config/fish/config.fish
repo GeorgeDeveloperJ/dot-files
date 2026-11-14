@@ -32,6 +32,15 @@ if status is-interactive
     abbr la 'ls -a'
     abbr lla 'ls -la'
 
+    # Tailscale shortcuts
+    abbr ts 'tailscale'
+    abbr tss 'tailscale status'
+    abbr tsup 'sudo tailscale up --accept-routes'
+    abbr ts-exit 'sudo tailscale set --exit-node=homelab'
+    abbr ts-noexit 'sudo tailscale set --exit-node='
+    abbr ts-drop 'tailscale file cp'
+    abbr ts-get 'tailscale file get .'
+
     # Custom colours
     cat ~/.local/state/caelestia/sequences.txt 2> /dev/null
 
