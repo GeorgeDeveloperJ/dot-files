@@ -2,9 +2,8 @@ local vars = require("variables")
 local fn = require("utils.functions")
 
 hl.on("hyprland.start", function()
-	-- Keyring and auth
+	-- Keyring (Polkit is handled natively by Noctalia)
 	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
-	hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
 
 	-- Auto delete trash 30 days old
 	hl.exec_cmd("trash-empty 30")

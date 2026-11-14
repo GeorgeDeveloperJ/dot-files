@@ -80,3 +80,6 @@ path = "/home/george_santana/Pictures/Wallpapers/broken-city.png"
 
 [wallpaper.monitors.eDP-1]
 path = "/home/george_santana/Pictures/Wallpapers/dragons.png"
+
+[shell]
+polkit_agent = true

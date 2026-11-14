@@ -15,19 +15,6 @@ cd ~/.dotfiles
 stow --ignore='(current\.lua|overrides\.lua|user\.lua)$' --target="$HOME" hyprland uwsm noctalia
 ```
 
-To remove Niri, Caelestia, and the Plasma desktop, run as your normal user:
-
-```sh
-bash ~/.dotfiles/scripts/migrate-to-noctalia.sh
-```
-
-This script previews and validates the removal, asks for sudo, saves config and
-package-list backups under `~/.local/state/dotfiles-backups/`, changes SDDM's
-Caelestia theme to Breeze, selects Hyprland with UWSM as the saved session, and
-removes the named desktop packages. Pacman checks dependencies; shared KDE
-libraries and other applications remain installed. The current desktop is not
-stopped. Save your work and log out when ready, then select **Hyprland (uwsm)**.
-
 Desktop shortcuts:
 
 - Super+D: launcher; Super+Shift+D: communication workspace
@@ -41,10 +28,6 @@ Desktop shortcuts:
 
 Recordings go to the XDG Videos directory under `Recordings`. Press a recording
 shortcut again to stop. Errors are logged to `$XDG_RUNTIME_DIR/dotfiles-record/log`.
-
-Pre-migration dotfiles and the original uncommitted diff were preserved in
-`~/.local/state/dotfiles-backups/pre-noctalia/`. Historical Caelestia configuration
-in the repo is retained for reference and is no longer loaded by Hyprland.
 
 # Firewall Setup (firewalld)
 

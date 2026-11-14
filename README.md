@@ -4,7 +4,7 @@ Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a 
 
 ## Goals & Philosophy
 
-- **One repository, multiple hardware tiers:** Keep shared configs (`hyprland`, `noctalia`, `uwsm`, `kitty`, `fuzzel`, `zsh`, `nvim`, `git`, `ssh`) unified on `main` instead of diverging per-machine branches.
+- **One repository, multiple hardware tiers:** Keep shared configs (`hyprland`, `noctalia`, `uwsm`, `kitty`, `zsh`, `nvim`, `git`, `ssh`) unified on `main` instead of diverging per-machine branches.
 - **Interactive setup, not blind cloning:** Choose a machine preset (or toggle individual modules via `gum`) so low-power hardware gets a fast, minimal desktop while primary machines get the full suite.
 - **Machine-local overrides stay clean:** Hardware-specific Hyprland settings (monitors, animations, blur, startup daemons) live in `~/.config/hypr/overrides.lua` (seeded from `profiles/<host>/overrides.lua` and ignored by Git/Stow), so `git pull` never clobbers local monitor layouts.
 - **Safe and repeatable:** Supports `--dry-run`, backs up conflicting files in `$HOME` to `~/.local/state/dotfiles-backups/` before stowing, and validates Hyprland and Noctalia configs afterward.
@@ -41,11 +41,11 @@ cd ~/.dotfiles
 
 | Module | Stow Packages | Key Software |
 | --- | --- | --- |
-| `core-desktop` | `hyprland`, `noctalia`, `uwsm`, `kitty`, `fuzzel` | Hyprland, Noctalia, UWSM, Kitty, Fuzzel, SDDM, `wl-clipboard`, `cliphist`, `grim`, `slurp`, `imv`, `mpv`, `zathura`, `zathura-pdf-mupdf` |
+| `core-desktop` | `hyprland`, `noctalia`, `uwsm`, `kitty` | Hyprland, Noctalia, UWSM, Kitty, SDDM, `wl-clipboard`, `gnome-keyring`, `trash-cli`, `hyprpicker`, `ydotool`, `bluez-utils`, `imv`, `mpv`, `zathura`, `zathura-pdf-mupdf` |
 | `shell-dev` | `zsh`, `nvim`, `git`, `ssh` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Neovim (LazyVim), OpenSSH, `bat`, `yazi`, `tmux`, `pacman-contrib`, `reflector` |
 | `system-monitors` | `btop`, `fastfetch` | `btop`, `fastfetch` |
 | `audio-visuals` | `cava` | `cava`, `pavucontrol`, `waywallen` (AUR) |
-| `screen-recording` | — | `gpu-screen-recorder` (recording hotkey script lives in `hyprland/.config/hypr/scripts/record.sh`) |
+| `screen-recording` | — | `gpu-screen-recorder`, `slurp` (recording hotkey script lives in `hyprland/.config/hypr/scripts/record.sh`) |
 | `network-security` | — | Runs [setup-firewalld.sh](scripts/setup-firewalld.sh) and [setup-tailscale.sh](scripts/setup-tailscale.sh) |
 | `virtualization` | — | `qemu-desktop`, `libvirt`, `virt-manager`, `freerdp`, enables `libvirtd` |
 | `workstation-apps` | — | `bitwarden`, `thunar`, `tumbler`, `thunar-archive-plugin`, `file-roller`, `onlyoffice-bin` (AUR), `antigravity` (AUR) |

@@ -230,11 +230,11 @@ ALL_MODULES=(
 
 module_label() {
     case "$1" in
-        core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + Fuzzel + SDDM + imv/mpv/zathura" ;;
+        core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + SDDM + imv/mpv/zathura" ;;
         shell-dev)        echo "shell-dev         | Zsh + Oh My Zsh/p10k + Neovim + Git + SSH + yazi + tmux" ;;
         system-monitors)  echo "system-monitors   | btop + fastfetch" ;;
         audio-visuals)    echo "audio-visuals     | cava + pavucontrol + waywallen (wallpaper daemon)" ;;
-        screen-recording) echo "screen-recording  | gpu-screen-recorder" ;;
+        screen-recording) echo "screen-recording  | gpu-screen-recorder + slurp" ;;
         network-security) echo "network-security  | firewalld + Tailscale setup" ;;
         virtualization)   echo "virtualization    | QEMU/KVM + libvirt + virt-manager + FreeRDP" ;;
         workstation-apps) echo "workstation-apps  | Bitwarden + Thunar (with archive/thumbnail plugins) + OnlyOffice + Antigravity" ;;
@@ -374,8 +374,8 @@ build_plan() {
     STOW_PKGS=()
 
     if has_module "core-desktop"; then
-        PACMAN_PKGS+=(hyprland noctalia uwsm kitty fuzzel polkit-gnome wl-clipboard cliphist grim slurp sddm breeze imv mpv zathura zathura-pdf-mupdf)
-        STOW_PKGS+=(hyprland noctalia uwsm kitty fuzzel)
+        PACMAN_PKGS+=(hyprland noctalia uwsm kitty wl-clipboard sddm breeze gnome-keyring trash-cli hyprpicker ydotool bluez-utils imv mpv zathura zathura-pdf-mupdf)
+        STOW_PKGS+=(hyprland noctalia uwsm kitty)
     fi
     if has_module "shell-dev"; then
         PACMAN_PKGS+=(zsh neovim git openssh bat xdg-user-dirs yazi tmux pacman-contrib reflector)
@@ -391,7 +391,7 @@ build_plan() {
         STOW_PKGS+=(cava)
     fi
     if has_module "screen-recording"; then
-        PACMAN_PKGS+=(gpu-screen-recorder python)
+        PACMAN_PKGS+=(gpu-screen-recorder slurp python)
     fi
     if has_module "virtualization"; then
         PACMAN_PKGS+=(qemu-desktop libvirt virt-manager dnsmasq freerdp)

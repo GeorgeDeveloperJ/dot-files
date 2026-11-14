@@ -120,7 +120,6 @@ tagged_rule(opaque_tag, {
     "antigravity.*|Antigravity.*|code|code-oss|vscodium",  -- Code Editors
     "DesktopEditors|onlyoffice-desktopeditors",            -- Office Suite
     "equibop|discord|vesktop|com.rtosta.zapzap|zapzap",    -- Communication
-    "org.quickshell",                                      -- Quickshell
     "feh|imv|swappy",                                      -- Image viewers
     "krita|gimp|inkscape|darktable",                       -- Image editors
     "resolve|kdenlive|shotcut",                            -- Video editors
@@ -135,10 +134,7 @@ tagged_rule(float_tag, {
     "wev",                                                 -- Input detector
     "org.gnome.FileRoller|file-roller",                    -- Archive manager
     "blueman-manager",                                     -- Bluetooth GUI
-    "com.github.GradienceTeam.Gradience",                  -- GTK themer (deprecated)
     "feh|imv|swappy",                                      -- Image viewers
-    "org.quickshell",                                      -- Quickshell
-    "polkit-gnome-authentication-agent-1",                 -- Polkit authentication
     "gcr-prompter|pinentry.*",                             -- Credential / GPG Prompts
     "thunar-bulk-rename|thunar-settings",                  -- Thunar Dialogs
 }, "class")
@@ -291,10 +287,7 @@ end
 ---------------------
 
 hl.layer_rule({ match = { namespace = "hyprpicker" }, animation = "fade" })                 -- Colour picker out animation
-hl.layer_rule({ match = { namespace = "logout_dialog" }, animation = "fade" })              -- wlogout
 hl.layer_rule({ match = { namespace = "selection" }, animation = "fade" })                  -- slurp
-hl.layer_rule({ match = { namespace = "wayfreeze" }, animation = "fade" })                  -- wayfreeze
-hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blur = vars.blurEnabled }) -- Fuzzel
 
 -- Noctalia surfaces
 hl.layer_rule({ match = { namespace = "noctalia.*" }, blur = vars.blurEnabled, ignore_alpha = 0.5 })
