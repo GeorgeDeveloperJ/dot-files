@@ -83,8 +83,6 @@ require("user")
 -- HyprMod managed settings
 require("hyprland-gui")
 
--- For Noctalia Color templates (safe no-op if noctalia.lua hasn't been generated yet)
-local noctalia_ok, noctalia = pcall(require, "noctalia")
-if noctalia_ok and type(noctalia) == "table" and type(noctalia.apply_theme) == "function" then
-    noctalia.apply_theme()
-end
+-- For Noctalia Color templates
+maybe_create(hypr .. "/noctalia.lua", "return { apply_theme = function() end }\n")
+require("noctalia").apply_theme()
