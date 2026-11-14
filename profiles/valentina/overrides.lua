@@ -1,4 +1,4 @@
--- Host profile: ZBook 14 (i5-1135G7, 16 GB RAM, Intel Iris Xe)
+-- Host profile: Valentina / HP ZBook 14 (i5-1135G7, 16 GB RAM, Intel Iris Xe)
 -- Copied to ~/.config/hypr/overrides.lua by setup.sh (not overwritten if already customized).
 
 return {

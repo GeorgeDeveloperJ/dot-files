@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Modular, interactive dotfiles and system setup for Arch Linux across
-# zbook (main laptop), laila (OptiPlex + VM host), and sabrina (ASUS lite).
+# valentina (main laptop), laila (OptiPlex + VM host), and sabrina (ASUS lite).
 
 set -euo pipefail
 
@@ -89,10 +89,10 @@ usage() {
     cat <<'EOF'
 Usage: ./setup.sh [options]
 
-Interactive modular setup for Arch Linux dotfiles across zbook, laila, and sabrina.
+Interactive modular setup for Arch Linux dotfiles across valentina, laila, and sabrina.
 
 Options:
-  --profile <name>      Preselect machine profile: zbook, laila, sabrina, or custom
+  --profile <name>      Preselect machine profile: valentina, laila, sabrina, or custom
   --dry-run             Print planned actions without modifying the system or files
   --non-interactive     Apply profile defaults without interactive prompts (requires --profile)
   -h, --help            Show this help message
@@ -127,14 +127,14 @@ parse_args() {
 
     if [[ -n "$PROFILE" ]]; then
         case "$PROFILE" in
-            valentina) PROFILE="zbook" ;;
-            zbook|laila|sabrina|custom) ;;
-            *) die "Invalid profile '$PROFILE'. Choose: zbook (or valentina), laila, sabrina, or custom." ;;
+            zbook) PROFILE="valentina" ;;
+            valentina|laila|sabrina|custom) ;;
+            *) die "Invalid profile '$PROFILE'. Choose: valentina, laila, sabrina, or custom." ;;
         esac
     fi
 
     if $NON_INTERACTIVE && [[ -z "$PROFILE" || "$PROFILE" == "custom" ]]; then
-        die "--non-interactive requires --profile <zbook|laila|sabrina>"
+        die "--non-interactive requires --profile <valentina|laila|sabrina>"
     fi
 }
 
@@ -148,7 +148,7 @@ detect_default_profile() {
     case "${host,,}" in
         laila*) echo "laila" ;;
         sabrina*) echo "sabrina" ;;
-        *) echo "zbook" ;;
+        *) echo "valentina" ;;
     esac
 }
 
@@ -243,7 +243,7 @@ module_label() {
 
 preset_modules() {
     case "$1" in
-        zbook)
+        valentina)
             echo "core-desktop shell-dev system-monitors audio-visuals screen-recording network-security workstation-apps"
             ;;
         laila)
@@ -267,10 +267,10 @@ select_profile() {
     detected="$(detect_default_profile)"
 
     local choices=(
-        "zbook   - Main Laptop (i5-1135G7, 16GB, dual monitor, full FX & apps)"
-        "laila   - OptiPlex Secondary (i5-8400, 24GB, Windows VM host)"
-        "sabrina - Old ASUS Lite (AMD A6-9225, 12GB, no animations/blur/daemons)"
-        "custom  - Choose modules manually"
+        "valentina - Main Laptop (i5-1135G7, 16GB, dual monitor, full FX & apps)"
+        "laila     - OptiPlex Secondary (i5-8400, 24GB, Windows VM host)"
+        "sabrina   - Old ASUS Lite (AMD A6-9225, 12GB, no animations/blur/daemons)"
+        "custom    - Choose modules manually"
     )
 
     header "Select Machine Profile (detected host suggests: $detected)"

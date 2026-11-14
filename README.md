@@ -1,6 +1,6 @@
 # Dotfiles & Multi-Machine Arch Setup
 
-Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a shared core environment across multiple machines while tailoring visual effects, daemons, and packages to each system's hardware and role.
+Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a shared core environment across `valentina`, `laila`, and `sabrina` while tailoring visual effects, daemons, and packages to each system's hardware and role.
 
 ## Goals & Philosophy
 
@@ -13,7 +13,7 @@ Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a 
 
 | Profile | Machine | Specs | Role & Tailoring |
 | --- | --- | --- | --- |
-| `zbook` (`valentina`) | HP ZBook 14 (Main Laptop) | Intel i5-1135G7, 16 GB RAM, Iris Xe | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps |
+| `valentina` | HP ZBook 14 (Main Laptop) | Intel i5-1135G7, 16 GB RAM, Iris Xe | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps |
 | `laila` | Dell OptiPlex (Secondary) | Intel i5-8400, 24 GB RAM, UHD 630 | Full desktop FX + `waywallen`, QEMU/KVM + `libvirt` + `virt-manager` + FreeRDP for Windows VM (`laila-rdp`), Tailscale/firewalld |
 | `sabrina` | Old ASUS (Lite) | AMD A6-9225 (2C), 12 GB RAM, Radeon R4 | Lightweight Hyprland + Noctalia (`enableAnimations = false`, `blurEnabled = false`, `shadowEnabled = false`, no `waywallen` or screen recording), core shell/monitors only |
 
@@ -24,7 +24,7 @@ git clone git@github.com:GeorgeDeveloperJ/dot-files.git ~/.dotfiles
 cd ~/.dotfiles
 
 # Preview what a profile will install and stow (no changes made)
-./setup.sh --profile zbook --dry-run
+./setup.sh --profile valentina --dry-run
 
 # Launch interactive profile & module selector
 ./setup.sh
@@ -32,8 +32,8 @@ cd ~/.dotfiles
 
 ### CLI Options
 
-- `./setup.sh` — Auto-detects host (`zbook`, `laila`, `sabrina`) and opens the interactive `gum` checklist.
-- `./setup.sh --profile <zbook|laila|sabrina|custom>` — Preselects a preset.
+- `./setup.sh` — Auto-detects host (`valentina`, `laila`, `sabrina`) and opens the interactive `gum` checklist.
+- `./setup.sh --profile <valentina|laila|sabrina|custom>` — Preselects a preset.
 - `./setup.sh --dry-run` — Prints planned `pacman`, AUR, `stow`, backup, and system actions without modifying anything.
 - `./setup.sh --profile <name> --non-interactive` — Applies a preset without prompts.
 
@@ -57,6 +57,6 @@ Shared defaults live in [variables.lua](hyprland/.config/hypr/variables.lua) and
 - `enableAnimations`, `blurEnabled`, `shadowEnabled` — Toggle compositor effects (disabled on `sabrina`).
 - `enableWaywallen`, `enableBitwarden` — Toggle background startup daemons.
 - `enableLaptopDisplayToggle` — Enables `SUPER+F7` / `XF86Display` `eDP-1` toggle on laptops.
-- `monitors` & `workspaceMonitors` — Optional monitor layout and workspace pinning (used by `zbook`; omitted on `laila`/`sabrina` to use the generic preferred/auto fallback).
+- `monitors` & `workspaceMonitors` — Optional monitor layout and workspace pinning (used by `valentina`; omitted on `laila`/`sabrina` to use the generic preferred/auto fallback).
 
 Additional documentation for scripts, shortcuts, firewall zones, and Tailscale helpers is in [scripts/README.md](scripts/README.md).
