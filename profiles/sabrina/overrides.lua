@@ -12,7 +12,7 @@ return {
     enableAnimations = false,
     blurEnabled = false,
     shadowEnabled = false,
-    enableWaywallen = false,
+    enableWaywallen = true,
     enableBitwarden = false,
     enableLaptopDisplayToggle = true,
     noHardwareCursors = true,

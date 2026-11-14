@@ -51,6 +51,11 @@ update: pull stow overrides check reload
 sync: update
 
 pull:
+	@if ! git -C "$(REPO_DIR)" diff --quiet -- noctalia/.config/noctalia/settings.toml 2>/dev/null \
+	   && git -C "$(REPO_DIR)" diff --cached --quiet -- noctalia/.config/noctalia/settings.toml 2>/dev/null; then \
+		echo ":: Resetting local Noctalia runtime drift in settings.toml before pull"; \
+		git -C "$(REPO_DIR)" checkout -- noctalia/.config/noctalia/settings.toml; \
+	fi
 	git -C "$(REPO_DIR)" pull --rebase --autostash
 
 stow:

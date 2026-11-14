@@ -91,43 +91,47 @@ order = [ "default" ]
     margin_ends = "2%"
     start = [
         "launcher",
-        "wallpaper",
+        "group:sysmon",
         "volume",
         "audio_visualizer",
         "media"
     ]
     center = [
-        "clock_hour",
-        "workspaces",
-        "clock_minute"
+        "group:center_cluster"
     ]
     end = [
         "tray",
-        "cpu",
-        "ram",
-        "temp",
         "network",
         "bluetooth",
         "brightness",
         "battery",
         "notifications",
-        "clipboard",
-        "control-center",
-        "session"
+        "control-center"
     ]
 
     [[bar.default.capsule_group]]
     accordion = true
     accordion_direction = "end"
+    id = "sysmon"
     members = [ "cpu", "ram", "temp" ]
 
+    [[bar.default.capsule_group]]
+    id = "center_cluster"
+    members = [ "clock_hour", "workspaces", "clock_minute" ]
+    padding = 10.0
+    widget_spacing = 12
+
 [widget.clock_hour]
-format = "{:%H}"
+font_scale = 1.05
+font_weight = 700
+format = "{:%H}  "
 tooltip_format = "{:%A, %d %B %Y}"
 type = "clock"
 
 [widget.clock_minute]
-format = "{:%M}"
+font_scale = 1.05
+font_weight = 700
+format = "  {:%M}"
 tooltip_format = "{:%A, %d %B %Y}"
 type = "clock"
 
@@ -142,8 +146,8 @@ type = "audio_visualizer"
 [widget.media]
 hide_when_idle = false
 hide_when_no_media = true
-max_length = 160.0
-min_length = 60.0
+max_length = 120.0
+min_length = 50.0
 title_scroll = "on_hover"
 type = "media"
 
@@ -162,6 +166,9 @@ type = "sysmon"
 [widget.tray]
 drawer = true
 hide_passive = true
+
+[widget.network]
+peek = true
 
 [widget.bluetooth]
 hide_when_adapter_off = true
