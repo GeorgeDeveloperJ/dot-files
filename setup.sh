@@ -549,6 +549,23 @@ configure_hyprland_profile() {
             touch "$dst_user"
         fi
     fi
+
+    # Seed default Noctalia color templates if not yet generated locally
+    local seed_hypr_theme="$REPO_DIR/profiles/shared/noctalia.lua"
+    local dst_hypr_theme="$HOME/.config/hypr/noctalia.lua"
+    if [[ -f "$seed_hypr_theme" && ! -e "$dst_hypr_theme" ]]; then
+        info "Seeding default Noctalia Hyprland theme -> $dst_hypr_theme"
+        run_cmd mkdir -p "$HOME/.config/hypr"
+        run_cmd cp "$seed_hypr_theme" "$dst_hypr_theme"
+    fi
+
+    local seed_kitty_theme="$REPO_DIR/profiles/shared/kitty-noctalia.conf"
+    local dst_kitty_theme="$HOME/.config/kitty/themes/noctalia.conf"
+    if [[ -f "$seed_kitty_theme" && ! -e "$dst_kitty_theme" ]]; then
+        info "Seeding default Noctalia Kitty theme -> $dst_kitty_theme"
+        run_cmd mkdir -p "$HOME/.config/kitty/themes"
+        run_cmd cp "$seed_kitty_theme" "$dst_kitty_theme"
+    fi
 }
 
 bootstrap_zsh() {
