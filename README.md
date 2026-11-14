@@ -13,7 +13,7 @@ Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a 
 
 | Profile | Machine | Specs | Role & Tailoring |
 | --- | --- | --- | --- |
-| `zbook` | HP ZBook 14 (Main Laptop) | Intel i5-1135G7, 16 GB RAM, Iris Xe | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps |
+| `zbook` (`valentina`) | HP ZBook 14 (Main Laptop) | Intel i5-1135G7, 16 GB RAM, Iris Xe | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps |
 | `laila` | Dell OptiPlex (Secondary) | Intel i5-8400, 24 GB RAM, UHD 630 | Full desktop FX + `waywallen`, QEMU/KVM + `libvirt` + `virt-manager` + FreeRDP for Windows VM (`laila-rdp`), Tailscale/firewalld |
 | `sabrina` | Old ASUS (Lite) | AMD A6-9225 (2C), 12 GB RAM, Radeon R4 | Lightweight Hyprland + Noctalia (`enableAnimations = false`, `blurEnabled = false`, `shadowEnabled = false`, no `waywallen` or screen recording), core shell/monitors only |
 

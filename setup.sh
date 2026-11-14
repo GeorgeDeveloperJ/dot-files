@@ -127,8 +127,9 @@ parse_args() {
 
     if [[ -n "$PROFILE" ]]; then
         case "$PROFILE" in
+            valentina) PROFILE="zbook" ;;
             zbook|laila|sabrina|custom) ;;
-            *) die "Invalid profile '$PROFILE'. Choose: zbook, laila, sabrina, or custom." ;;
+            *) die "Invalid profile '$PROFILE'. Choose: zbook (or valentina), laila, sabrina, or custom." ;;
         esac
     fi
 
