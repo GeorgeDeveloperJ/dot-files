@@ -8,11 +8,11 @@ Noctalia in its state directory. Export those changes back into the repo with:
 noctalia config export merged > ~/.dotfiles/noctalia/.config/noctalia/settings.toml
 ```
 
-Link the desktop config while preserving the locally generated color scheme:
+Link the desktop config via [setup.sh](../setup.sh) or manually while preserving machine-local files:
 
 ```sh
 cd ~/.dotfiles
-stow --ignore='current\.lua$' --target="$HOME" hyprland uwsm noctalia
+stow --ignore='(current\.lua|overrides\.lua|user\.lua)$' --target="$HOME" hyprland uwsm noctalia
 ```
 
 To remove Niri, Caelestia, and the Plasma desktop, run as your normal user:
