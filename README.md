@@ -37,6 +37,16 @@ cd ~/.dotfiles
 - `./setup.sh --dry-run` — Prints planned `pacman`, AUR, `stow`, backup, and system actions without modifying anything.
 - `./setup.sh --profile <name> --non-interactive` — Applies a preset without prompts.
 
+### Daily Sync & Makefile Shortcuts
+
+Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host profile (or pass `PROFILE=<valentina|laila|sabrina>`):
+
+- `make update` (alias `make sync`) — Runs `pull`, `stow`, `overrides`, `check`, and `reload` in one step.
+- `make stow` — Restows the profile's packages while preserving machine-local `current.lua`, `overrides.lua`, and `user.lua`.
+- `make overrides` — Syncs `profiles/<profile>/overrides.lua` into `~/.config/hypr/overrides.lua` (backing up any local changes first).
+- `make noctalia-export` — Exports merged Noctalia UI config into `noctalia/.config/noctalia/settings.toml` and validates it.
+- `make setup` — Runs `./setup.sh --profile <profile> --non-interactive` to also install any newly added packages.
+
 ## Modular Packages & Groups
 
 | Module | Stow Packages | Key Software |

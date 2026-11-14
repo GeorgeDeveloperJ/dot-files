@@ -158,6 +158,7 @@ bootstrap_prereqs() {
     local missing=()
     command -v git >/dev/null 2>&1 || missing+=(git)
     command -v stow >/dev/null 2>&1 || missing+=(stow)
+    command -v make >/dev/null 2>&1 || missing+=(make)
     if ! $NON_INTERACTIVE && ! command -v gum >/dev/null 2>&1; then
         missing+=(gum)
     fi
@@ -485,6 +486,10 @@ stow_packages() {
         printf '[dry-run] stow --restow --ignore=%q --dir=%q --target=%q %s\n' \
             "$STOW_IGNORE" "$REPO_DIR" "$HOME" "${STOW_PKGS[*]}"
         return 0
+    fi
+
+    if has_module "core-desktop"; then
+        mkdir -p "$HOME/.config/hypr" "$HOME/.config/kitty/themes"
     fi
 
     stow --restow --ignore="$STOW_IGNORE" --dir="$REPO_DIR" --target="$HOME" "${STOW_PKGS[@]}"

@@ -2,13 +2,14 @@
 
 Hyprland and UWSM use the `hyprland` and `uwsm` Stow packages. Noctalia v5 uses
 `noctalia/.config/noctalia/settings.toml`; UI changes can also be stored by
-Noctalia in its state directory. Export those changes back into the repo with:
+Noctalia in its state directory. Export those changes back into the repo with
+`make noctalia-export` (or manually):
 
 ```sh
 noctalia config export merged > ~/.dotfiles/noctalia/.config/noctalia/settings.toml
 ```
 
-Link the desktop config via [setup.sh](../setup.sh) or manually while preserving machine-local files:
+Link and sync the desktop config via `make update`, [setup.sh](../setup.sh), or manually while preserving machine-local files:
 
 ```sh
 cd ~/.dotfiles
