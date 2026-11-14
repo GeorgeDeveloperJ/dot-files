@@ -74,7 +74,7 @@ tagged_rule(ws_browser_tag, {
 
 -- Workspace 2: Code & Development
 tagged_rule(ws_code_tag, {
-    "antigravity|Antigravity|code|code-oss|vscodium|cursor|jetbrains-.*",
+    "antigravity.*|Antigravity.*|code|code-oss|vscodium|cursor|jetbrains-.*",
 }, "class")
 
 -- Workspace 3: Office, Documents & File Management
@@ -116,8 +116,8 @@ tagged_rule(ws_chat_tag, {
 
 -- Opaque apps (Code editors, Terminals, Office suites, Image/Video/3D editors)
 tagged_rule(opaque_tag, {
-    "foot|footclient|kitty",                               -- Terminals
-    "antigravity|Antigravity|code|code-oss|vscodium",      -- Code Editors
+    "foot|footclient|kitty|scratchpad_term",               -- Terminals
+    "antigravity.*|Antigravity.*|code|code-oss|vscodium",  -- Code Editors
     "DesktopEditors|onlyoffice-desktopeditors",            -- Office Suite
     "equibop|discord|vesktop|com.rtosta.zapzap|zapzap",    -- Communication
     "org.quickshell",                                      -- Quickshell
@@ -176,6 +176,7 @@ tagged_rule(float_70_80_tag, {
 tagged_rule(float_50_60_tag, {
     "nwg-look",                                            -- GTK theme manager
     "system-config-printer",                               -- Printer config
+    "bitwarden|Bitwarden",                                 -- Bitwarden Password Manager
 }, "class")
 
 
@@ -198,6 +199,15 @@ tagged_rule(xwl_popup_tag, {
 -- Special scratchpads
 tagged_rule(system_monitor_tag, { "btop" }, "class")
 tagged_rule(todo_app_tag, { "todoist" }, "class")
+
+-- Quake-style dropdown scratchpad terminal
+hl.window_rule({
+    match     = { class = "scratchpad_term" },
+    float     = true,
+    size      = "(monitor_w*0.75) (monitor_h*0.55)",
+    center    = true,
+    workspace = "special:scratchpad",
+})
 
 
 -----------------------
@@ -241,7 +251,13 @@ create_tag(float_tag, { float = true })
 create_tag(float_50_60_tag, { float = true, size = "(monitor_w*0.5) (monitor_h*0.6)", center = true })
 create_tag(float_60_70_tag, { float = true, size = "(monitor_w*0.6) (monitor_h*0.7)", center = true })
 create_tag(float_70_80_tag, { float = true, size = "(monitor_w*0.7) (monitor_h*0.8)", center = true })
-create_tag(game_tag, { opaque = true, immediate = true, idle_inhibit = "always" })
+create_tag(game_tag, {
+    opaque = true,
+    idle_inhibit = "always",
+    no_blur = true,
+    no_shadow = true,
+    no_anim = true,
+})
 create_tag(xwl_popup_tag, {
     no_dim = true,
     no_shadow = true,
@@ -262,6 +278,21 @@ create_tag(todo_app_tag, { workspace = "special:todo" })
 hl.workspace_rule({ workspace = "w[tv1]s[false]", gaps_out = vars.singleWindowGapsOut })
 hl.workspace_rule({ workspace = "f[1]s[false]", gaps_out = vars.singleWindowGapsOut })
 
+-- Dual-monitor workspace routing
+-- KTC External Monitor (HDMI-A-1): Workspaces 1-5 (Browser, Code, Office, Media, Games)
+hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-1", default = true })
+hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1" })
+hl.workspace_rule({ workspace = "3", monitor = "HDMI-A-1" })
+hl.workspace_rule({ workspace = "4", monitor = "HDMI-A-1" })
+hl.workspace_rule({ workspace = "5", monitor = "HDMI-A-1" })
+
+-- Laptop Screen (eDP-1): Workspaces 6-10 (Comms/Chat, General)
+hl.workspace_rule({ workspace = "6", monitor = "eDP-1", default = true })
+hl.workspace_rule({ workspace = "7", monitor = "eDP-1" })
+hl.workspace_rule({ workspace = "8", monitor = "eDP-1" })
+hl.workspace_rule({ workspace = "9", monitor = "eDP-1" })
+hl.workspace_rule({ workspace = "10", monitor = "eDP-1" })
+
 
 ---------------------
 ---- Layer rules ----
@@ -273,6 +304,6 @@ hl.layer_rule({ match = { namespace = "selection" }, animation = "fade" })      
 hl.layer_rule({ match = { namespace = "wayfreeze" }, animation = "fade" })                  -- wayfreeze
 hl.layer_rule({ match = { namespace = "launcher" }, animation = "popin 80%", blur = true }) -- Fuzzel
 
--- Shell
-hl.layer_rule({ match = { namespace = "caelestia-(border-exclusion|area-picker)" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "caelestia-(drawers|background)" }, animation = "fade" })
+-- Noctalia surfaces
+hl.layer_rule({ match = { namespace = "noctalia.*" }, blur = true, ignore_alpha = 0.5 })
+hl.window_rule({ match = { class = "dev.noctalia.Noctalia" }, float = true })

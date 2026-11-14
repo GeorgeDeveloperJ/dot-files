@@ -19,5 +19,7 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
+-- Let Aquamarine detect the GPU; card numbers can change between boots.
+
 -- Others
 hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")

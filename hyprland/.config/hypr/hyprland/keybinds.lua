@@ -45,30 +45,29 @@ end
 local launcher_default = normalise_keybind("SUPER + d")
 create_bind(
     vars.kbLauncher,
-    hl.dsp.global("caelestia:launcher"),
+    hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"),
     function(key)
         return normalise_keybind(key) == launcher_default and release or nil
     end
 )
 
 -- Misc
-create_bind(vars.kbSession, hl.dsp.global("caelestia:session"))
-create_bind(vars.kbShowSidebar, hl.dsp.global("caelestia:sidebar"))
-create_bind(vars.kbClearNotifs, hl.dsp.global("caelestia:clearNotifs"), locked)
-create_bind(vars.kbShowPanels, hl.dsp.global("caelestia:showall"))
-create_bind(vars.kbLock, hl.dsp.global("caelestia:lock"))
+create_bind(vars.kbSession, hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
+create_bind(vars.kbShowSidebar, hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
+create_bind(vars.kbClearNotifs, hl.dsp.exec_cmd("noctalia msg notification-clear-history"), locked)
+create_bind(vars.kbShowPanels, hl.dsp.exec_cmd("noctalia msg bar-toggle"))
+create_bind(vars.kbLock, hl.dsp.exec_cmd("noctalia msg session lock"))
 
 -- Restore lock
 create_bind(vars.kbRestoreLock, function()
-    hl.dispatch(hl.dsp.exec_cmd("caelestia shell -d"))
-    hl.dispatch(hl.dsp.global("caelestia:lock"))
+    hl.dispatch(hl.dsp.exec_cmd("noctalia -d; sleep 1; noctalia msg session lock"))
 end)
 
--- Kill/restart
-create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("qs -c caelestia kill"), release)
+-- Shell visibility and config reload
+create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("noctalia msg bar-toggle"), release)
 create_bind(
     "CTRL + SUPER + ALT + R",
-    hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"),
+    hl.dsp.exec_cmd("noctalia msg config-reload"),
     release
 )
 
@@ -103,7 +102,7 @@ create_bind(vars.kbWindowGroupCycleNext, hl.dsp.group.next(), repeating)
 create_bind(vars.kbWindowGroupCyclePrev, hl.dsp.group.prev(), repeating)
 create_bind(vars.kbToggleGroup, hl.dsp.group.toggle())
 create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
-create_bind(vars.kbGroupLockActive, hl.dsp.group.lock_active())
+create_bind(vars.kbGroupLockActive, hl.dsp.group.lock())
 
 -- Window actions
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
@@ -140,6 +139,7 @@ create_bind(vars.kbWindowFullscreen, hl.dsp.window.fullscreen({ mode = "fullscre
 create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "maximized" }))
 create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float())
 create_bind(vars.kbCloseWindow, hl.dsp.window.close())
+create_bind(vars.kbForceKillWindow, hl.dsp.exec_cmd("hyprctl dispatch killactive"))
 
 -- Special workspace toggles
 create_bind(vars.kbSpecialWs, fn.toggle("specialws"))
@@ -151,58 +151,68 @@ create_bind(vars.kbTodoWs, fn.toggle("todo"))
 -- Apps
 create_bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal))
 create_bind(vars.kbBrowser, hl.dsp.exec_cmd(vars.browser))
-create_bind(vars.kbEditor, hl.dsp.exec_cmd(vars.terminal .. " &" .. vars.editor))
+create_bind(vars.kbEditor, hl.dsp.exec_cmd(vars.terminal .. " -e " .. vars.editor))
 create_bind(vars.kbFileExplorer, hl.dsp.exec_cmd(vars.fileExplorer))
 create_bind(vars.kbAudioSettings, hl.dsp.exec_cmd(vars.audioSettings))
+create_bind(vars.kbBitwarden, hl.dsp.exec_cmd(vars.bitwarden))
+create_bind(vars.kbAntigravity, hl.dsp.exec_cmd(vars.antigravity))
+create_bind(vars.kbAntigravityIde, hl.dsp.exec_cmd(vars.antigravityIde))
+create_bind(vars.kbAntigravityCli, hl.dsp.exec_cmd(vars.antigravityCli))
+
+-- Scratchpad Dropdown Terminal
+create_bind(vars.kbScratchpad, function()
+    local clients = hl.get_windows() or {}
+    local found = false
+    for _, w in ipairs(clients) do
+        if w.class == "scratchpad_term" then
+            found = true
+            break
+        end
+    end
+    if not found then
+        hl.dispatch(hl.dsp.exec_cmd("kitty --class scratchpad_term", { workspace = "special:scratchpad" }))
+    end
+    hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad"))
+end)
+
+-- Hyprland Config Hot-Reload
+create_bind(vars.kbReload, hl.dsp.exec_cmd("hyprctl reload && notify-send -u low -i preferences-system 'Hyprland' 'Configuration reloaded'"))
 
 -- Utilities
-create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("caelestia screenshot"), locked)
-create_bind(vars.kbScreenshotFreeze, hl.dsp.global("caelestia:screenshotFreeze"))
-create_bind(vars.kbScreenshotRegion, hl.dsp.global("caelestia:screenshot"))
-create_bind(vars.kbRecord, hl.dsp.exec_cmd("caelestia record"))
-create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record -s"))
-create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record -r"))
+create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), locked)
+create_bind(vars.kbScreenshotFreeze, hl.dsp.exec_cmd("noctalia msg screenshot-annotate"))
+create_bind(vars.kbScreenshotRegion, hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+create_bind(vars.kbRecord, hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/record.sh"))
+create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/record.sh audio"))
+create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/record.sh region"))
 create_bind(vars.kbColorPicker, hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- Brightness
-create_bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), locked)
-create_bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), locked)
+create_bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up"), locked)
+create_bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"), locked)
 
 -- Media
-create_bind({ vars.kbMediaToggle, "XF86AudioPlay", "XF86AudioPause" }, hl.dsp.global("caelestia:mediaToggle"), locked)
-create_bind({ vars.kbMediaNext, "XF86AudioNext" }, hl.dsp.global("caelestia:mediaNext"), locked)
-create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.global("caelestia:mediaPrev"), locked)
-create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.global("caelestia:mediaStop"), locked)
+create_bind({ vars.kbMediaToggle, "XF86AudioPlay", "XF86AudioPause" }, hl.dsp.exec_cmd("noctalia msg media toggle"), locked)
+create_bind({ vars.kbMediaNext, "XF86AudioNext" }, hl.dsp.exec_cmd("noctalia msg media next"), locked)
+create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.exec_cmd("noctalia msg media previous"), locked)
+create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.exec_cmd("noctalia msg media stop"), locked)
 
 -- Volume
-create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
-create_bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), locked)
-create_bind(
-    "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd(
-        "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l " ..
-        (vars.volumeMax / 100) .. " @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%+"
-    ),
-    locked_repeating
-)
-create_bind(
-    "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd(
-        "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%-"
-    ),
-    locked_repeating
-)
+create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.exec_cmd("noctalia msg volume-mute"), locked)
+create_bind("XF86AudioMicMute", hl.dsp.exec_cmd("noctalia msg mic-mute"), locked)
+create_bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("noctalia msg volume-up " .. vars.volumeStep), locked_repeating)
+create_bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("noctalia msg volume-down " .. vars.volumeStep), locked_repeating)
 
 -- Sleep
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked)
 
 -- Clipboard and emoji picker
-create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"))
-create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"))
-create_bind(vars.kbEmoji, hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"))
+create_bind(vars.kbClipboard, hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
+create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("noctalia msg clipboard-clear"))
+create_bind(vars.kbEmoji, hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /emo"))
 create_bind(
     vars.kbClipboardPasteLatest,
-    hl.dsp.exec_cmd('sleep 0.5s && ydotool type -d 1 "$(cliphist list | head -1 | cliphist decode)"'),
+    hl.dsp.exec_cmd('sleep 0.5s && ydotool type -d 1 -- "$(noctalia msg clipboard-text)"'),
     locked
 )
 
@@ -215,3 +225,23 @@ create_bind(
         " -a 'Shell' -A 'Test1=I got it!' -A 'Test2=Another action'"
     )
 )
+
+-- Display toggle (Laptop screen eDP-1)
+local function toggle_edp()
+    local monitors = hl.get_monitors()
+    local edp_active = false
+    for _, m in ipairs(monitors) do
+        if m.name == "eDP-1" then
+            edp_active = true
+            break
+        end
+    end
+    if edp_active then
+        hl.monitor({ output = "eDP-1", disabled = true })
+        os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen disabled" &')
+    else
+        hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false })
+        os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen enabled" &')
+    end
+end
+create_bind({ "SUPER + F7", "XF86Display" }, toggle_edp)

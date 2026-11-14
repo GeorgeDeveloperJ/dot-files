@@ -6,11 +6,15 @@ return {
     ------------------
 
     -- Apps
-    terminal                   = "foot",
+    terminal                   = "kitty",
     browser                    = "firefox",
     editor                     = "nvim",
     fileExplorer               = "thunar",
     audioSettings              = "pavucontrol",
+    bitwarden                  = "bitwarden-desktop",
+    antigravity                = "/usr/bin/antigravity",
+    antigravityIde             = "/usr/bin/antigravity-ide",
+    antigravityCli             = "kitty -e agy",
 
     -- Touchpad
     touchpadDisableTyping      = true,
@@ -50,7 +54,7 @@ return {
     -- Misc
     volumeStep                 = 10,
     volumeMax                  = 100,
-    cursorTheme                = "sweet-cursors",
+    cursorTheme                = "Adwaita",
     cursorSize                 = 24,
     sleepGestureCmd            = "systemctl suspend-then-hibernate",
 
@@ -110,11 +114,18 @@ return {
     kbTodoWs                   = "SUPER + R",
 
     -- Apps
-    kbTerminal                 = "SUPER + T",
+    kbTerminal                 = "SUPER + Return",
     kbBrowser                  = "SUPER + W",
     kbEditor                   = "SUPER + C",
     kbFileExplorer             = "SUPER + E",
     kbAudioSettings            = "CTRL + ALT + V",
+    kbBitwarden                = "SUPER + B",
+    kbAntigravity              = "SUPER + A",
+    kbAntigravityIde           = "SUPER + SHIFT + A",
+    kbAntigravityCli           = "SUPER + ALT + A",
+    kbScratchpad               = "SUPER + Grave",
+    kbReload                   = "SUPER + SHIFT + R",
+    kbForceKillWindow          = "SUPER + SHIFT + Q",
 
     -- Utilities
     kbScreenshot               = "Print",

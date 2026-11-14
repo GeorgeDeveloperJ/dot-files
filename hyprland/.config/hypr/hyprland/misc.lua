@@ -6,6 +6,7 @@ hl.config({
         animate_mouse_windowdragging = false,
 
         disable_hyprland_logo        = true,
+        disable_watchdog_warning     = true,
         force_default_wallpaper      = 0,
 
         on_focus_under_fullscreen    = 2,

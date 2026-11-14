@@ -1,6 +1,6 @@
 local home   = os.getenv("HOME")
 local hypr   = home .. "/.config/hypr"
-package.path = package.path .. ";" .. home .. "/.config/caelestia/?.lua"
+package.path = package.path .. ";" .. hypr .. "/?.lua;" .. hypr .. "/?/init.lua"
 
 -- Create a file if it doesn't exist, optionally with initial content
 local function maybe_create(file, content)
@@ -41,8 +41,8 @@ end
 maybe_copy(hypr .. "/scheme/default.lua", hypr .. "/scheme/current.lua")
 
 -- User variables
-maybe_create(home .. "/.config/caelestia/hypr-vars.lua", "return {}\n")
-local overrides = require("hypr-vars")
+maybe_create(hypr .. "/overrides.lua", "return {}\n")
+local overrides = require("overrides")
 if type(overrides) == "table" then
     local vars = require("variables")
     for k, v in pairs(overrides) do
@@ -50,7 +50,19 @@ if type(overrides) == "table" then
     end
 end
 
--- Default monitor conf
+-- Monitors
+hl.monitor({
+    output   = "HDMI-A-1",
+    mode     = "1920x1080@99.65",
+    position = "1920x0",
+    scale    = 1,
+})
+hl.monitor({
+    output   = "eDP-1",
+    mode     = "preferred",
+    position = "0x0",
+    scale    = 1,
+})
 hl.monitor({
     output   = "",
     mode     = "preferred",
@@ -72,8 +84,8 @@ require("hyprland.gestures")
 require("hyprland.keybinds")
 
 -- User configs
-maybe_create(home .. "/.config/caelestia/hypr-user.lua")
-require("hypr-user")
+maybe_create(hypr .. "/user.lua")
+require("user")
 
 -- HyprMod managed settings
 require("hyprland-gui")
