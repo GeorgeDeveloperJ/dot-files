@@ -83,3 +83,92 @@ path = "/home/george_santana/Pictures/Wallpapers/dragons.png"
 
 [shell]
 polkit_agent = true
+
+[bar]
+order = [ "default" ]
+
+    [bar.default]
+    margin_ends = "2%"
+    start = [
+        "launcher",
+        "wallpaper",
+        "volume",
+        "audio_visualizer",
+        "media"
+    ]
+    center = [
+        "clock_hour",
+        "workspaces",
+        "clock_minute"
+    ]
+    end = [
+        "tray",
+        "cpu",
+        "ram",
+        "temp",
+        "network",
+        "bluetooth",
+        "brightness",
+        "battery",
+        "notifications",
+        "clipboard",
+        "control-center",
+        "session"
+    ]
+
+    [[bar.default.capsule_group]]
+    accordion = true
+    accordion_direction = "end"
+    members = [ "cpu", "ram", "temp" ]
+
+[widget.clock_hour]
+format = "{:%H}"
+tooltip_format = "{:%A, %d %B %Y}"
+type = "clock"
+
+[widget.clock_minute]
+format = "{:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+type = "clock"
+
+[widget.workspaces]
+anchor = true
+
+[widget.audio_visualizer]
+bands = 12
+show_when_idle = false
+type = "audio_visualizer"
+
+[widget.media]
+hide_when_idle = false
+hide_when_no_media = true
+max_length = 160.0
+min_length = 60.0
+title_scroll = "on_hover"
+type = "media"
+
+[widget.cpu]
+stat = "cpu_usage"
+type = "sysmon"
+
+[widget.ram]
+stat = "ram_used"
+type = "sysmon"
+
+[widget.temp]
+stat = "cpu_temp"
+type = "sysmon"
+
+[widget.tray]
+drawer = true
+hide_passive = true
+
+[widget.bluetooth]
+hide_when_adapter_off = true
+hide_when_no_connected_device = true
+
+[widget.notifications]
+hide_when_no_unread = true
+
+[widget.brightness]
+peek = true
