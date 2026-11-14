@@ -41,14 +41,14 @@ cd ~/.dotfiles
 
 | Module | Stow Packages | Key Software |
 | --- | --- | --- |
-| `core-desktop` | `hyprland`, `noctalia`, `uwsm`, `kitty`, `fuzzel` | Hyprland, Noctalia, UWSM, Kitty, Fuzzel, SDDM, `wl-clipboard`, `cliphist`, `grim`, `slurp` |
-| `shell-dev` | `zsh`, `nvim`, `git`, `ssh` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Neovim (LazyVim), OpenSSH, `bat` |
+| `core-desktop` | `hyprland`, `noctalia`, `uwsm`, `kitty`, `fuzzel` | Hyprland, Noctalia, UWSM, Kitty, Fuzzel, SDDM, `wl-clipboard`, `cliphist`, `grim`, `slurp`, `imv`, `mpv`, `zathura`, `zathura-pdf-mupdf` |
+| `shell-dev` | `zsh`, `nvim`, `git`, `ssh` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Neovim (LazyVim), OpenSSH, `bat`, `yazi`, `tmux`, `pacman-contrib`, `reflector` |
 | `system-monitors` | `btop`, `fastfetch` | `btop`, `fastfetch` |
 | `audio-visuals` | `cava` | `cava`, `pavucontrol`, `waywallen` (AUR) |
 | `screen-recording` | — | `gpu-screen-recorder` (recording hotkey script lives in `hyprland/.config/hypr/scripts/record.sh`) |
 | `network-security` | — | Runs [setup-firewalld.sh](scripts/setup-firewalld.sh) and [setup-tailscale.sh](scripts/setup-tailscale.sh) |
 | `virtualization` | — | `qemu-desktop`, `libvirt`, `virt-manager`, `freerdp`, enables `libvirtd` |
-| `workstation-apps` | — | `bitwarden`, `thunar`, `onlyoffice-bin` (AUR), `antigravity` (AUR) |
+| `workstation-apps` | — | `bitwarden`, `thunar`, `tumbler`, `thunar-archive-plugin`, `file-roller`, `onlyoffice-bin` (AUR), `antigravity` (AUR) |
 
 ## Hyprland Per-Host Overrides
 

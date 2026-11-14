@@ -230,14 +230,14 @@ ALL_MODULES=(
 
 module_label() {
     case "$1" in
-        core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + Fuzzel + SDDM" ;;
-        shell-dev)        echo "shell-dev         | Zsh + Oh My Zsh/p10k + Neovim + Git + SSH" ;;
+        core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + Fuzzel + SDDM + imv/mpv/zathura" ;;
+        shell-dev)        echo "shell-dev         | Zsh + Oh My Zsh/p10k + Neovim + Git + SSH + yazi + tmux" ;;
         system-monitors)  echo "system-monitors   | btop + fastfetch" ;;
         audio-visuals)    echo "audio-visuals     | cava + pavucontrol + waywallen (wallpaper daemon)" ;;
         screen-recording) echo "screen-recording  | gpu-screen-recorder" ;;
         network-security) echo "network-security  | firewalld + Tailscale setup" ;;
         virtualization)   echo "virtualization    | QEMU/KVM + libvirt + virt-manager + FreeRDP" ;;
-        workstation-apps) echo "workstation-apps  | Bitwarden + Thunar + OnlyOffice + Antigravity" ;;
+        workstation-apps) echo "workstation-apps  | Bitwarden + Thunar (with archive/thumbnail plugins) + OnlyOffice + Antigravity" ;;
     esac
 }
 
@@ -374,11 +374,11 @@ build_plan() {
     STOW_PKGS=()
 
     if has_module "core-desktop"; then
-        PACMAN_PKGS+=(hyprland noctalia uwsm kitty fuzzel polkit-gnome wl-clipboard cliphist grim slurp sddm breeze)
+        PACMAN_PKGS+=(hyprland noctalia uwsm kitty fuzzel polkit-gnome wl-clipboard cliphist grim slurp sddm breeze imv mpv zathura zathura-pdf-mupdf)
         STOW_PKGS+=(hyprland noctalia uwsm kitty fuzzel)
     fi
     if has_module "shell-dev"; then
-        PACMAN_PKGS+=(zsh neovim git openssh bat xdg-user-dirs)
+        PACMAN_PKGS+=(zsh neovim git openssh bat xdg-user-dirs yazi tmux pacman-contrib reflector)
         STOW_PKGS+=(zsh nvim git ssh)
     fi
     if has_module "system-monitors"; then
@@ -397,7 +397,7 @@ build_plan() {
         PACMAN_PKGS+=(qemu-desktop libvirt virt-manager dnsmasq freerdp)
     fi
     if has_module "workstation-apps"; then
-        PACMAN_PKGS+=(bitwarden thunar)
+        PACMAN_PKGS+=(bitwarden thunar tumbler thunar-archive-plugin file-roller)
         AUR_PKGS+=(onlyoffice-bin antigravity)
     fi
 }
