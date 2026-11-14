@@ -63,6 +63,7 @@ return {
     enableWaywallen            = true,
     enableBitwarden            = true,
     enableLaptopDisplayToggle  = false,
+    noHardwareCursors          = false,
 
     -- Monitors & workspace routing (nil = generic fallback monitor, no pinned workspaces)
     monitors                   = nil,

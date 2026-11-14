@@ -15,4 +15,5 @@ return {
     enableWaywallen = false,
     enableBitwarden = false,
     enableLaptopDisplayToggle = true,
+    noHardwareCursors = true,
 }

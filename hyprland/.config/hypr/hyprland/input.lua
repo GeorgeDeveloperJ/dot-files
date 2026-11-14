@@ -21,6 +21,6 @@ hl.config({
 
     cursor = {
         hotspot_padding     = 0,
-        no_hardware_cursors = false,
+        no_hardware_cursors = vars.noHardwareCursors or false,
     },
 })
