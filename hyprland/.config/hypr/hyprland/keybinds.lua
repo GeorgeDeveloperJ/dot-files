@@ -144,8 +144,6 @@ create_bind(vars.kbForceKillWindow, hl.dsp.exec_cmd("hyprctl dispatch killactive
 -- Special workspace toggles
 create_bind(vars.kbSpecialWs, fn.toggle("specialws"))
 create_bind(vars.kbSystemMonitorWs, fn.toggle("sysmon"))
-create_bind(vars.kbMusicWs, fn.toggle("music"))
-create_bind(vars.kbCommunicationWs, fn.toggle("communication"))
 create_bind(vars.kbTodoWs, fn.toggle("todo"))
 
 -- Apps

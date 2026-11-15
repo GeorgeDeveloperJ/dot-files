@@ -96,19 +96,6 @@ local json       = require("utils.json") -- rxi's peak library
 -- Default config
 local function default_config()
     return {
-        communication = {
-            discord  = { enable = true, match = { { class = "discord" } }, command = { "discord" }, move = true },
-            whatsapp = { enable = true, match = { { class = "whatsapp" } }, move = true },
-        },
-        music = {
-            spotify = {
-                enable  = true,
-                match   = { { class = "Spotify" }, { initial_title = "Spotify" }, { initial_title = "Spotify Free" } },
-                command = { "spicetify", "watch", "-s" },
-                move    = true,
-            },
-            feishin = { enable = true, match = { { class = "feishin" } }, move = true },
-        },
         sysmon = {
             btop = {
                 enable  = true,

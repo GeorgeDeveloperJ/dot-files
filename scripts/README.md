@@ -18,7 +18,7 @@ stow --ignore='(current\.lua|overrides\.lua|user\.lua)$' --target="$HOME" hyprla
 
 Desktop shortcuts:
 
-- Super+D: launcher; Super+Shift+D: communication workspace
+- Super+D: launcher; Super+Grave: dropdown scratchpad terminal
 - Super+Return: terminal; Super+Shift+1–0: move window to workspace
 - Super+N: control center; Ctrl+Alt+Delete: session menu
 - Super+L: lock; Super+V: clipboard; Super+Period: emoji search

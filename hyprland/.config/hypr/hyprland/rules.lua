@@ -31,12 +31,16 @@ local game_tag = "game"
 local xwl_popup_tag = "xwl_popup"
 
 -- Numbered Workspace tags
-local ws_browser_tag = "ws_browser"   -- Workspace 1
-local ws_code_tag    = "ws_code"      -- Workspace 2
-local ws_office_tag  = "ws_office"    -- Workspace 3
-local ws_media_tag   = "ws_media"     -- Workspace 4
-local ws_game_tag    = "ws_game"      -- Workspace 5
-local ws_chat_tag    = "ws_chat"      -- Workspace 6
+local ws_browser_tag  = "ws_browser"   -- Workspace 1: Web Browsers
+local ws_code_tag     = "ws_code"      -- Workspace 2: Code IDEs
+local ws_office_tag   = "ws_office"    -- Workspace 3: Office & Documents
+local ws_media_tag    = "ws_media"     -- Workspace 4: Media & Audio Players
+local ws_game_tag     = "ws_game"      -- Workspace 5: Running Games
+local ws_chat_tag     = "ws_chat"      -- Workspace 6: Primary Chat (Vesktop + ZapZap)
+local ws_social_tag   = "ws_social"    -- Workspace 7: Secondary Chat (Telegram, Signal, Slack)
+local ws_remote_tag   = "ws_remote"    -- Workspace 8: Remote Desktop & Virtualization
+local ws_agent_tag    = "ws_agent"     -- Workspace 9: Antigravity Agent GUI
+local ws_launcher_tag = "ws_launcher"  -- Workspace 10: Game Launchers
 
 -- Special scratchpad tags
 local system_monitor_tag = "system_monitor"
@@ -72,15 +76,15 @@ tagged_rule(ws_browser_tag, {
     "firefox|zen|zen-browser|chromium|google-chrome|brave-browser|floorp",
 }, "class")
 
--- Workspace 2: Code & Development
+-- Workspace 2: Code IDEs
 tagged_rule(ws_code_tag, {
-    "antigravity.*|Antigravity.*|code|code-oss|vscodium|cursor|jetbrains-.*",
+    "antigravity-ide|Antigravity-ide|code|code-oss|vscodium|cursor|jetbrains-.*",
 }, "class")
 
--- Workspace 3: Office, Documents & File Management
+-- Workspace 3: Office & Documents
 tagged_rule(ws_office_tag, {
     "DesktopEditors|onlyoffice-desktopeditors|libreoffice.*",
-    "thunar|org.xfce.thunar|org.gnome.Nautilus",
+    "org.pwmt.zathura|zathura",
 }, "class")
 
 -- Workspace 4: Media & Audio Players
@@ -94,19 +98,41 @@ tagged_rule(ws_media_tag, {
     "Spotify|Spotify Free",
 }, "initial_title")
 
--- Workspace 5: Games & Launchers
+-- Workspace 5: Running Games
 tagged_rule(ws_game_tag, {
-    "steam|steam_app_[0-9]+|steam_app_default",
+    "steam_app_[0-9]+|steam_app_default",
     "gamescope",
     "org.vinegarhq.Sober|sober",
-    "net.lutris.Lutris|com.heroicgameslauncher.hgl",
 }, "class")
 
--- Workspace 6: Communication & Social
+-- Workspace 6: Primary Chat (Vesktop + ZapZap)
 tagged_rule(ws_chat_tag, {
     "discord|equibop|vesktop",
     "whatsapp|com.rtosta.zapzap|zapzap",
-    "org.telegram.desktop|Signal|Slack",
+}, "class")
+
+-- Workspace 7: Secondary Chat
+tagged_rule(ws_social_tag, {
+    "org.telegram.desktop|TelegramDesktop|Signal|Slack",
+}, "class")
+
+-- Workspace 8: Remote Desktop & Virtualization
+tagged_rule(ws_remote_tag, {
+    "org.remmina.Remmina|remmina",
+    "virt-manager",
+    "xfreerdp|wlfreerdp|sdl-freerdp",
+}, "class")
+
+-- Workspace 9: Antigravity Agent GUI
+tagged_rule(ws_agent_tag, {
+    "antigravity|Antigravity",
+}, "class")
+
+-- Workspace 10: Game Launchers
+tagged_rule(ws_launcher_tag, {
+    "steam",
+    "net.lutris.Lutris|com.heroicgameslauncher.hgl",
+    "org.prismlauncher.PrismLauncher|com-atlauncher-App|PandoraLauncher",
 }, "class")
 
 
@@ -118,12 +144,13 @@ tagged_rule(ws_chat_tag, {
 tagged_rule(opaque_tag, {
     "foot|footclient|kitty|scratchpad_term",               -- Terminals
     "antigravity.*|Antigravity.*|code|code-oss|vscodium",  -- Code Editors
-    "DesktopEditors|onlyoffice-desktopeditors",            -- Office Suite
-    "equibop|discord|vesktop|com.rtosta.zapzap|zapzap",    -- Communication
+    "DesktopEditors|onlyoffice-desktopeditors|org.pwmt.zathura|zathura", -- Office & Documents
+    "equibop|discord|vesktop|com.rtosta.zapzap|zapzap|org.telegram.desktop|TelegramDesktop|Signal|Slack", -- Communication
     "feh|imv|swappy",                                      -- Image viewers
     "krita|gimp|inkscape|darktable",                       -- Image editors
     "resolve|kdenlive|shotcut",                            -- Video editors
     "blender|godot",                                       -- 3D editors
+    "org.remmina.Remmina|remmina|virt-manager|xfreerdp|wlfreerdp|sdl-freerdp", -- Remote Desktop & VMs
 }, "class")
 
 
@@ -234,12 +261,16 @@ tagged_rule(float_tag, {
 -- These have to come after all uses of window tagging.
 
 -- Numbered Workspace Routing
-create_tag(ws_browser_tag, { workspace = "1" })
-create_tag(ws_code_tag,    { workspace = "2" })
-create_tag(ws_office_tag,  { workspace = "3" })
-create_tag(ws_media_tag,   { workspace = "4" })
-create_tag(ws_game_tag,    { workspace = "5" })
-create_tag(ws_chat_tag,    { workspace = "6" })
+create_tag(ws_browser_tag,  { workspace = "1" })
+create_tag(ws_code_tag,     { workspace = "2" })
+create_tag(ws_office_tag,   { workspace = "3" })
+create_tag(ws_media_tag,    { workspace = "4" })
+create_tag(ws_game_tag,     { workspace = "5" })
+create_tag(ws_chat_tag,     { workspace = "6" })
+create_tag(ws_social_tag,   { workspace = "7" })
+create_tag(ws_remote_tag,   { workspace = "8" })
+create_tag(ws_agent_tag,    { workspace = "9" })
+create_tag(ws_launcher_tag, { workspace = "10" })
 
 -- Style & Behavior Tags
 create_tag(opaque_tag, { opaque = true })
@@ -249,6 +280,7 @@ create_tag(float_60_70_tag, { float = true, size = "(monitor_w*0.6) (monitor_h*0
 create_tag(float_70_80_tag, { float = true, size = "(monitor_w*0.7) (monitor_h*0.8)", center = true })
 create_tag(game_tag, {
     opaque = true,
+    fullscreen = true,
     idle_inhibit = "always",
     no_blur = true,
     no_shadow = true,

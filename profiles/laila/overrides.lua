@@ -4,7 +4,6 @@
 return {
     terminal = "kitty",
     kbLauncher = "SUPER + D",
-    kbCommunicationWs = "SUPER + SHIFT + D",
     kbMoveWinToWs = "SUPER + SHIFT",
 
     -- Full visual effects; desktop has no internal laptop panel
