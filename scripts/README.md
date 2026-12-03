@@ -57,7 +57,7 @@ bash ~/.dotfiles/scripts/setup-tailscale.sh
 stow --target="$HOME" ssh
 ```
 
-- **SSH Hosts**: Pre-configured for `homelab`, `sabrina`, `dev-agents` (`george_santana`), and `laila` (`root`).
+- **SSH Hosts**: Pre-configured for `homelab`, `sabrina`, `dev-agents` (`george_santana`), and `laila-pve` / `laila` (`root`).
 - **Shell shortcuts (`ts`)**:
   - `tss`: View peers and connection status (`tailscale status`)
   - `ts-exit`: Route traffic through home exit node (`tailscale set --exit-node=homelab`)

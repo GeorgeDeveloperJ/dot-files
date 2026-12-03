@@ -1,6 +1,6 @@
 # Dotfiles & Multi-Machine Fleet Setup
 
-Modular dotfiles and interactive bootstrap system designed to keep a shared core environment across an Arch Linux workstation (`valentina`), Debian/Ubuntu headless servers and VMs (`homelab`, `sabrina`, `dev-agents`), and a Proxmox VE hypervisor (`laila`) while tailoring packages and configs to each host's OS and role.
+Modular dotfiles and interactive bootstrap system designed to keep a shared core environment across an Arch Linux workstation (`valentina`), Debian/Ubuntu headless servers and VMs (`homelab`, `sabrina`, `dev-agents`), and a Proxmox VE hypervisor (`laila-pve`) while tailoring packages and configs to each host's OS and role.
 
 ## Goals & Philosophy
 
@@ -16,7 +16,7 @@ Modular dotfiles and interactive bootstrap system designed to keep a shared core
 | --- | --- | --- | --- |
 | `valentina` | HP ZBook 14 (Main Laptop) | Arch Linux (`pacman`) | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps, full CLI |
 | `server` | `homelab`, `sabrina`, `dev-agents` (VMs & servers) | Debian 13 / Ubuntu Server (`apt`) | Headless CLI stack: `zsh`, `git`, `tmux`, `nvim` (LazyVim), `ssh`, `btop`, `fastfetch-server` (auto distro logo + server telemetry) |
-| `proxmox` | `laila` (Proxmox VE hypervisor) | Debian / Proxmox VE (`apt`) | Lean hypervisor-safe CLI: `zsh`, `git`, `tmux`, `btop`, `fastfetch-server` (no `nvim`/compilers, never touches `/root/.ssh`) |
+| `proxmox` | `laila-pve` (Proxmox VE hypervisor) | Debian / Proxmox VE (`apt`) | Lean hypervisor-safe CLI: `zsh`, `git`, `tmux`, `btop`, `fastfetch-server` (no `nvim`/compilers, never touches `/root/.ssh`) |
 
 ## Quickstart
 
@@ -31,7 +31,7 @@ cd ~/.dotfiles
 ./setup.sh
 ```
 
-> On servers running as `root` (such as Proxmox `laila`), `setup.sh` runs `apt-get` directly without `sudo` and keeps `root`'s login shell unchanged unless you explicitly confirm `chsh` interactively.
+> On servers running as `root` (such as Proxmox `laila-pve`), `setup.sh` runs `apt-get` directly without `sudo` and keeps `root`'s login shell unchanged unless you explicitly confirm `chsh` interactively.
 
 ### CLI Options
 
@@ -45,7 +45,7 @@ cd ~/.dotfiles
 Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host profile (or pass `PROFILE=<valentina|server|proxmox>`):
 
 - `make update` (alias `make sync`) — Runs `pull` + `stow` on `server`/`proxmox`, and `pull` + `stow` + `overrides` + `check` + `reload` on `valentina`.
-- `make sync-servers` — Runs `make update` over SSH across `SERVERS="homelab sabrina laila dev-agents"` (skipping hosts without `~/.dotfiles`).
+- `make sync-servers` — Runs `make update` over SSH across `SERVERS="homelab sabrina laila-pve dev-agents"` (skipping hosts without `~/.dotfiles`).
 - `make stow` — Restows the profile's Stow packages while preserving machine-local `current.lua`, `overrides.lua`, and `user.lua`.
 - `make overrides` — Syncs `profiles/valentina/overrides.lua` into `~/.config/hypr/overrides.lua` (`valentina` only; no-op on servers).
 - `make noctalia-export` — Exports merged Noctalia UI config into `noctalia/.config/noctalia/settings.toml` and validates it.

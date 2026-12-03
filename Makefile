@@ -26,7 +26,7 @@ else
 endif
 
 PROFILE ?= $(DETECTED_PROFILE)
-SERVERS ?= homelab sabrina laila dev-agents
+SERVERS ?= homelab sabrina laila-pve dev-agents
 
 ifeq ($(PROFILE),valentina)
     STOW_PKGS := hyprland noctalia uwsm kitty zsh git tmux nvim ssh btop fastfetch cava

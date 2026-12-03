@@ -2,7 +2,7 @@
 # Modular, interactive dotfiles and system setup across:
 # - valentina (Arch Linux Hyprland + Noctalia workstation)
 # - server    (Debian / Ubuntu servers & VMs: homelab, sabrina, dev-agents)
-# - proxmox   (Proxmox VE hypervisor: laila)
+# - proxmox   (Proxmox VE hypervisor: laila-pve)
 
 set -euo pipefail
 
@@ -325,7 +325,7 @@ module_label() {
         core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + SDDM + imv/mpv/zathura" ;;
         shell-core)       echo "shell-core        | Zsh + Oh My Zsh/p10k + Git + tmux + bat" ;;
         neovim-dev)       echo "neovim-dev        | Neovim (LazyVim) + ripgrep + fd + dev CLI tools" ;;
-        ssh-client)       echo "ssh-client        | OpenSSH client + ~/.ssh/config (homelab/laila/sabrina/dev-agents)" ;;
+        ssh-client)       echo "ssh-client        | OpenSSH client + ~/.ssh/config (homelab/laila-pve/sabrina/dev-agents)" ;;
         system-monitors)  echo "system-monitors   | btop + fastfetch (or fastfetch-server on headless hosts)" ;;
         audio-visuals)    echo "audio-visuals     | cava + pavucontrol + waywallen (wallpaper daemon)" ;;
         screen-recording) echo "screen-recording  | gpu-screen-recorder + slurp" ;;
