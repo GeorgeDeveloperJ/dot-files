@@ -1,3 +1,8 @@
+# Fall back to xterm-256color if remote host lacks terminfo for the current $TERM (e.g. xterm-kitty)
+if [[ -n "${TERM:-}" ]] && command -v infocmp >/dev/null 2>&1; then
+  infocmp "$TERM" >/dev/null 2>&1 || export TERM=xterm-256color
+fi
+
 # Run fastfetch before Powerlevel10k instant prompt so output is not captured as an initialization warning
 command -v fastfetch >/dev/null 2>&1 && fastfetch
 

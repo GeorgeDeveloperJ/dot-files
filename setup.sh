@@ -518,7 +518,7 @@ build_plan() {
         if [[ "$PKG_MGR" == "pacman" ]]; then
             PACMAN_PKGS+=(zsh git tmux bat)
         else
-            APT_PKGS+=(zsh git tmux bat curl ca-certificates)
+            APT_PKGS+=(zsh git tmux bat curl ca-certificates kitty-terminfo)
         fi
     fi
     if has_module "neovim-dev"; then
