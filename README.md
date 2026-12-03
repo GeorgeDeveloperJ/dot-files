@@ -1,49 +1,53 @@
-# Dotfiles & Multi-Machine Arch Setup
+# Dotfiles & Multi-Machine Fleet Setup
 
-Modular Arch Linux dotfiles and interactive bootstrap system designed to keep a shared core environment across `valentina`, `laila`, and `sabrina` while tailoring visual effects, daemons, and packages to each system's hardware and role.
+Modular dotfiles and interactive bootstrap system designed to keep a shared core environment across an Arch Linux workstation (`valentina`), Debian/Ubuntu headless servers and VMs (`homelab`, `sabrina`, `dev-agents`), and a Proxmox VE hypervisor (`laila`) while tailoring packages and configs to each host's OS and role.
 
 ## Goals & Philosophy
 
-- **One repository, multiple hardware tiers:** Keep shared configs (`hyprland`, `noctalia`, `uwsm`, `kitty`, `zsh`, `nvim`, `git`, `ssh`) unified on `main` instead of diverging per-machine branches.
-- **Interactive setup, not blind cloning:** Choose a machine preset (or toggle individual modules via `gum`) so low-power hardware gets a fast, minimal desktop while primary machines get the full suite.
-- **Machine-local overrides stay clean:** Hardware-specific Hyprland settings (monitors, animations, blur, startup daemons) live in `~/.config/hypr/overrides.lua` (seeded from `profiles/<host>/overrides.lua` and ignored by Git/Stow), so `git pull` never clobbers local monitor layouts.
-- **Safe and repeatable:** Supports `--dry-run`, backs up conflicting files in `$HOME` to `~/.local/state/dotfiles-backups/` before stowing, and validates Hyprland and Noctalia configs afterward.
+- **One repository, workstation + servers:** Keep shared CLI configs (`zsh`, `git`, `tmux`, `nvim`, `ssh`, `btop`) unified on `main` alongside `valentina`'s Hyprland/Noctalia desktop environment.
+- **Cross-distro bootstrap (`pacman` & `apt`):** `setup.sh` auto-detects Arch (`pacman`) vs Debian/Ubuntu/Proxmox (`apt`), skips optional packages absent from older server repos, and symlinks `batcat`/`fdfind` into `~/.local/bin` as `bat`/`fd`.
+- **Safe on Proxmox & minimal servers:** `proxmox` omits LazyVim/`nvim` and skips stowing `ssh` when run as `root` on `/etc/pve` hosts so `/root/.ssh` cluster keys remain untouched.
+- **Machine-local overrides stay clean:** Hyprland overrides live in `~/.config/hypr/overrides.lua` (seeded from `profiles/valentina/overrides.lua`), and host-specific shell tweaks live in `~/.zshrc.local` (sourced automatically if present).
+- **Safe and repeatable:** Supports `--dry-run`, backs up conflicting files in `$HOME` to `~/.local/state/dotfiles-backups/` before stowing, and validates Hyprland and Noctalia configs on `valentina`.
 
 ## Machine Profiles
 
-| Profile | Machine | Specs | Role & Tailoring |
+| Profile | Hosts | OS / Pkg Mgr | Role & Tailoring |
 | --- | --- | --- | --- |
-| `valentina` | HP ZBook 14 (Main Laptop) | Intel i5-1135G7, 16 GB RAM, Iris Xe | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps |
-| `laila` | Dell OptiPlex (Secondary) | Intel i5-8400, 24 GB RAM, UHD 630 | Full desktop FX + `waywallen`, QEMU/KVM + `libvirt` + `virt-manager` + FreeRDP for Windows VM (`laila-rdp`), Tailscale/firewalld |
-| `sabrina` | Old ASUS (Lite) | AMD A6-9225 (2C), 12 GB RAM, Radeon R4 | Lightweight Hyprland + Noctalia (`enableAnimations = false`, `blurEnabled = false`, `shadowEnabled = false`, no `waywallen` or screen recording), core shell/monitors only |
+| `valentina` | HP ZBook 14 (Main Laptop) | Arch Linux (`pacman`) | Full Hyprland + Noctalia, dual-monitor routing (`HDMI-A-1` + `eDP-1`), `waywallen`, `gpu-screen-recorder`, Tailscale/firewalld, workstation apps, full CLI |
+| `server` | `homelab`, `sabrina`, `dev-agents` (VMs & servers) | Debian 13 / Ubuntu Server (`apt`) | Headless CLI stack: `zsh`, `git`, `tmux`, `nvim` (LazyVim), `ssh`, `btop`, `fastfetch-server` (auto distro logo + server telemetry) |
+| `proxmox` | `laila` (Proxmox VE hypervisor) | Debian / Proxmox VE (`apt`) | Lean hypervisor-safe CLI: `zsh`, `git`, `tmux`, `btop`, `fastfetch-server` (no `nvim`/compilers, never touches `/root/.ssh`) |
 
 ## Quickstart
 
 ```sh
-git clone git@github.com:GeorgeDeveloperJ/dot-files.git ~/.dotfiles
+git clone https://github.com/GeorgeDeveloperJ/dot-files.git ~/.dotfiles
 cd ~/.dotfiles
 
-# Preview what a profile will install and stow (no changes made)
-./setup.sh --profile valentina --dry-run
+# Preview what the auto-detected profile will install and stow (no changes made)
+./setup.sh --dry-run
 
 # Launch interactive profile & module selector
 ./setup.sh
 ```
 
+> On servers running as `root` (such as Proxmox `laila`), `setup.sh` runs `apt-get` directly without `sudo` and keeps `root`'s login shell unchanged unless you explicitly confirm `chsh` interactively.
+
 ### CLI Options
 
-- `./setup.sh` — Auto-detects host (`valentina`, `laila`, `sabrina`) and opens the interactive `gum` checklist.
-- `./setup.sh --profile <valentina|laila|sabrina|custom>` — Preselects a preset.
-- `./setup.sh --dry-run` — Prints planned `pacman`, AUR, `stow`, backup, and system actions without modifying anything.
+- `./setup.sh` — Auto-detects OS (`pacman`/`apt`) and profile (`valentina`, `server`, `proxmox`) and opens the interactive checklist (`gum` when available, plain ANSI fallback otherwise).
+- `./setup.sh --profile <valentina|server|proxmox|custom>` — Preselects a preset.
+- `./setup.sh --dry-run` — Prints planned `pacman`/`apt`, AUR, `stow`, backup, symlink, and `chsh` actions without modifying anything.
 - `./setup.sh --profile <name> --non-interactive` — Applies a preset without prompts.
 
 ### Daily Sync & Makefile Shortcuts
 
-Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host profile (or pass `PROFILE=<valentina|laila|sabrina>`):
+Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host profile (or pass `PROFILE=<valentina|server|proxmox>`):
 
-- `make update` (alias `make sync`) — Runs `pull`, `stow`, `overrides`, `check`, and `reload` in one step.
-- `make stow` — Restows the profile's packages while preserving machine-local `current.lua`, `overrides.lua`, and `user.lua`.
-- `make overrides` — Syncs `profiles/<profile>/overrides.lua` into `~/.config/hypr/overrides.lua` (backing up any local changes first).
+- `make update` (alias `make sync`) — Runs `pull` + `stow` on `server`/`proxmox`, and `pull` + `stow` + `overrides` + `check` + `reload` on `valentina`.
+- `make sync-servers` — Runs `make update` over SSH across `SERVERS="homelab sabrina laila dev-agents"` (skipping hosts without `~/.dotfiles`).
+- `make stow` — Restows the profile's Stow packages while preserving machine-local `current.lua`, `overrides.lua`, and `user.lua`.
+- `make overrides` — Syncs `profiles/valentina/overrides.lua` into `~/.config/hypr/overrides.lua` (`valentina` only; no-op on servers).
 - `make noctalia-export` — Exports merged Noctalia UI config into `noctalia/.config/noctalia/settings.toml` and validates it.
 - `make setup` — Runs `./setup.sh --profile <profile> --non-interactive` to also install any newly added packages.
 
@@ -51,22 +55,24 @@ Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host p
 
 | Module | Stow Packages | Key Software |
 | --- | --- | --- |
-| `core-desktop` | `hyprland`, `noctalia`, `uwsm`, `kitty` | Hyprland, Noctalia, UWSM, Kitty, SDDM, `wl-clipboard`, `gnome-keyring`, `trash-cli`, `hyprpicker`, `ydotool`, `bluez-utils`, `imv`, `mpv`, `zathura`, `zathura-pdf-mupdf` |
-| `shell-dev` | `zsh`, `nvim`, `git`, `ssh` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Neovim (LazyVim), OpenSSH, `bat`, `yazi`, `tmux`, `pacman-contrib`, `reflector` |
-| `system-monitors` | `btop`, `fastfetch` | `btop`, `fastfetch` |
-| `audio-visuals` | `cava` | `cava`, `pavucontrol`, `waywallen` (AUR) |
-| `screen-recording` | — | `gpu-screen-recorder`, `slurp` (recording hotkey script lives in `hyprland/.config/hypr/scripts/record.sh`) |
-| `network-security` | — | Runs [setup-firewalld.sh](scripts/setup-firewalld.sh) and [setup-tailscale.sh](scripts/setup-tailscale.sh) |
-| `virtualization` | — | `qemu-desktop`, `libvirt`, `virt-manager`, `freerdp`, enables `libvirtd` |
-| `workstation-apps` | — | `bitwarden`, `thunar`, `tumbler`, `thunar-archive-plugin`, `file-roller`, `onlyoffice-bin` (AUR), `antigravity` (AUR) |
+| `shell-core` | `zsh`, `git`, `tmux` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Git, zero-dependency `tmux` (`Ctrl-a`), `bat` (`batcat` symlinked as `bat` on Debian/Ubuntu) |
+| `neovim-dev` | `nvim` | Neovim (LazyVim), `ripgrep`, `fd` (`fdfind` symlinked as `fd` on Debian/Ubuntu), plus `yazi`/`reflector` on Arch or `unzip`/`gcc` on `apt` |
+| `ssh-client` | `ssh` | OpenSSH client and `~/.ssh/config` (skipped automatically when running as `root` on Proxmox `/etc/pve`) |
+| `system-monitors` | `btop`, `fastfetch` / `fastfetch-server` | `btop`, `fastfetch` (`fastfetch-server` auto-detects distro logo and shows CPU/RAM/disk/IP on headless hosts) |
+| `core-desktop` *(Arch)* | `hyprland`, `noctalia`, `uwsm`, `kitty` | Hyprland, Noctalia, UWSM, Kitty, SDDM, `wl-clipboard`, `gnome-keyring`, `trash-cli`, `hyprpicker`, `ydotool`, `bluez-utils`, `imv`, `mpv`, `zathura` |
+| `audio-visuals` *(Arch)* | `cava` | `cava`, `pavucontrol`, `waywallen` (AUR) |
+| `screen-recording` *(Arch)* | — | `gpu-screen-recorder`, `slurp` (recording hotkey script lives in `hyprland/.config/hypr/scripts/record.sh`) |
+| `network-security` *(Arch)* | — | Runs [setup-firewalld.sh](scripts/setup-firewalld.sh) and [setup-tailscale.sh](scripts/setup-tailscale.sh) |
+| `virtualization` *(Arch)* | — | `qemu-desktop`, `libvirt`, `virt-manager`, `freerdp`, enables `libvirtd` |
+| `workstation-apps` *(Arch)* | — | `bitwarden`, `thunar`, `tumbler`, `thunar-archive-plugin`, `file-roller`, `onlyoffice-bin` (AUR), `antigravity` (AUR) |
 
-## Hyprland Per-Host Overrides
+## Hyprland Per-Host Overrides (`valentina`)
 
-Shared defaults live in [variables.lua](hyprland/.config/hypr/variables.lua) and [hyprland.lua](hyprland/.config/hypr/hyprland.lua). Per-machine customization lives in `~/.config/hypr/overrides.lua` (copied from `profiles/<host>/overrides.lua` on setup):
+Shared defaults live in [variables.lua](hyprland/.config/hypr/variables.lua) and [hyprland.lua](hyprland/.config/hypr/hyprland.lua). Machine-local customization lives in `~/.config/hypr/overrides.lua` (copied from `profiles/valentina/overrides.lua` on setup):
 
-- `enableAnimations`, `blurEnabled`, `shadowEnabled` — Toggle compositor effects (disabled on `sabrina`).
+- `enableAnimations`, `blurEnabled`, `shadowEnabled` — Toggle compositor effects.
 - `enableWaywallen`, `enableBitwarden` — Toggle background startup daemons.
 - `enableLaptopDisplayToggle` — Enables `SUPER+F7` / `XF86Display` `eDP-1` toggle on laptops.
-- `monitors` & `workspaceMonitors` — Optional monitor layout and workspace pinning (used by `valentina`; omitted on `laila`/`sabrina` to use the generic preferred/auto fallback).
+- `monitors` & `workspaceMonitors` — Monitor layout and workspace pinning for `valentina`.
 
 Additional documentation for scripts, shortcuts, firewall zones, and Tailscale helpers is in [scripts/README.md](scripts/README.md).

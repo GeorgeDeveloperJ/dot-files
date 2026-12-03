@@ -10,3 +10,16 @@ kitty/.config/kitty/themes/noctalia.conf
 *.swp
 *.swo
 *~
+
+# SSH keys, host fingerprints & machine-local SSH overrides
+ssh/.ssh/id_*
+ssh/.ssh/*.pem
+ssh/.ssh/*.key
+ssh/.ssh/known_hosts*
+ssh/.ssh/authorized_keys
+ssh/.ssh/config.local
+
+# Machine-local shell overrides & environment secrets
+zsh/.zshrc.local
+.env
+.env.*

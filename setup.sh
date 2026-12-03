@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Modular, interactive dotfiles and system setup for Arch Linux across
-# valentina (main laptop), laila (OptiPlex + VM host), and sabrina (ASUS lite).
+# Modular, interactive dotfiles and system setup across:
+# - valentina (Arch Linux Hyprland + Noctalia workstation)
+# - server    (Debian / Ubuntu servers & VMs: homelab, sabrina, dev-agents)
+# - proxmox   (Proxmox VE hypervisor: laila)
 
 set -euo pipefail
 
@@ -11,6 +13,8 @@ STOW_IGNORE='(current\.lua|overrides\.lua|user\.lua)$'
 DRY_RUN=false
 NON_INTERACTIVE=false
 PROFILE=""
+PKG_MGR=""
+APT_UPDATED=false
 
 # ---------------------------------------------------------------------------
 # UI / logging helpers (uses gum when available, plain ANSI fallback otherwise)
@@ -73,6 +77,29 @@ confirm_action() {
     [[ -z "$reply" || "$reply" =~ ^[Yy]$ ]]
 }
 
+confirm_action_default_no() {
+    local prompt="$1"
+    if $NON_INTERACTIVE; then
+        return 1
+    fi
+    if $HAS_GUM; then
+        gum confirm --default=false "$prompt"
+        return $?
+    fi
+    local reply
+    read -r -p "$prompt [y/N] " reply
+    [[ "$reply" =~ ^[Yy]$ ]]
+}
+
+as_root() {
+    if ((EUID == 0)); then
+        "$@"
+    else
+        command -v sudo >/dev/null 2>&1 || die "sudo is required when running as a non-root user."
+        sudo "$@"
+    fi
+}
+
 run_cmd() {
     if $DRY_RUN; then
         printf '[dry-run] %s\n' "$*"
@@ -89,10 +116,11 @@ usage() {
     cat <<'EOF'
 Usage: ./setup.sh [options]
 
-Interactive modular setup for Arch Linux dotfiles across valentina, laila, and sabrina.
+Interactive modular dotfiles setup across Arch Linux (valentina), Debian/Ubuntu
+servers (server), and Proxmox VE (proxmox).
 
 Options:
-  --profile <name>      Preselect machine profile: valentina, laila, sabrina, or custom
+  --profile <name>      Preselect profile: valentina, server, proxmox, or custom
   --dry-run             Print planned actions without modifying the system or files
   --non-interactive     Apply profile defaults without interactive prompts (requires --profile)
   -h, --help            Show this help message
@@ -128,13 +156,13 @@ parse_args() {
     if [[ -n "$PROFILE" ]]; then
         case "$PROFILE" in
             zbook) PROFILE="valentina" ;;
-            valentina|laila|sabrina|custom) ;;
-            *) die "Invalid profile '$PROFILE'. Choose: valentina, laila, sabrina, or custom." ;;
+            valentina|server|proxmox|custom) ;;
+            *) die "Invalid profile '$PROFILE'. Choose: valentina, server, proxmox, or custom." ;;
         esac
     fi
 
     if $NON_INTERACTIVE && [[ -z "$PROFILE" || "$PROFILE" == "custom" ]]; then
-        die "--non-interactive requires --profile <valentina|laila|sabrina>"
+        die "--non-interactive requires --profile <valentina|server|proxmox>"
     fi
 }
 
@@ -142,35 +170,81 @@ parse_args() {
 # Environment & bootstrap checks
 # ---------------------------------------------------------------------------
 
+detect_pkg_mgr() {
+    if command -v pacman >/dev/null 2>&1; then
+        PKG_MGR="pacman"
+    elif command -v apt-get >/dev/null 2>&1; then
+        PKG_MGR="apt"
+    else
+        die "Unsupported distribution: neither pacman nor apt-get found."
+    fi
+}
+
 detect_default_profile() {
     local host
-    host="$(hostnamectl --static 2>/dev/null || uname -n || true)"
-    case "${host,,}" in
-        laila*) echo "laila" ;;
-        sabrina*) echo "sabrina" ;;
-        *) echo "valentina" ;;
-    esac
+    host="$(hostnamectl --static 2>/dev/null || uname -n 2>/dev/null || true)"
+    if [[ -d /etc/pve || "${host,,}" == laila* ]]; then
+        echo "proxmox"
+    elif [[ "${host,,}" == valentina* ]]; then
+        echo "valentina"
+    elif [[ "$PKG_MGR" == "apt" ]] || command -v apt-get >/dev/null 2>&1; then
+        echo "server"
+    elif [[ "$PKG_MGR" == "pacman" ]] || command -v pacman >/dev/null 2>&1; then
+        echo "valentina"
+    else
+        echo "server"
+    fi
+}
+
+apt_is_installed() {
+    dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"
+}
+
+apt_in_repo() {
+    apt-cache show "$1" >/dev/null 2>&1
+}
+
+apt_update_once() {
+    if ! $APT_UPDATED; then
+        info "Updating apt package index..."
+        run_cmd as_root apt-get update
+        APT_UPDATED=true
+    fi
 }
 
 bootstrap_prereqs() {
-    command -v pacman >/dev/null 2>&1 || die "pacman not found — this setup targets Arch Linux."
-
     local missing=()
     command -v git >/dev/null 2>&1 || missing+=(git)
     command -v stow >/dev/null 2>&1 || missing+=(stow)
     command -v make >/dev/null 2>&1 || missing+=(make)
+
     if ! $NON_INTERACTIVE && ! command -v gum >/dev/null 2>&1; then
-        missing+=(gum)
+        if [[ "$PKG_MGR" == "pacman" ]] || apt_in_repo gum; then
+            missing+=(gum)
+        fi
     fi
 
     if ((${#missing[@]} > 0)); then
         info "Missing core CLI prerequisites: ${missing[*]}"
         if $DRY_RUN; then
-            printf '[dry-run] sudo pacman -S --needed --noconfirm %s\n' "${missing[*]}"
-        elif confirm_action "Install prerequisite packages (${missing[*]}) via pacman?"; then
-            sudo pacman -S --needed --noconfirm "${missing[@]}"
+            if [[ "$PKG_MGR" == "pacman" ]]; then
+                printf '[dry-run] %s pacman -S --needed --noconfirm %s\n' \
+                    "$( ((EUID == 0)) && echo "" || echo "sudo" )" "${missing[*]}" | sed 's/^ //'
+            else
+                apt_update_once
+                printf '[dry-run] %s DEBIAN_FRONTEND=noninteractive apt-get install -y %s\n' \
+                    "$( ((EUID == 0)) && echo "" || echo "sudo" )" "${missing[*]}" | sed 's/^ //'
+            fi
+        elif confirm_action "Install prerequisite packages (${missing[*]}) via $PKG_MGR?"; then
+            if [[ "$PKG_MGR" == "pacman" ]]; then
+                as_root pacman -S --needed --noconfirm "${missing[@]}"
+            else
+                apt_update_once
+                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
+            fi
         else
             command -v stow >/dev/null 2>&1 || die "stow is required to link dotfiles."
+            command -v git >/dev/null 2>&1 || die "git is required to bootstrap zsh plugins."
         fi
     fi
 
@@ -205,7 +279,7 @@ ensure_aur_helper() {
         return 1
     fi
 
-    sudo pacman -S --needed --noconfirm base-devel git
+    as_root pacman -S --needed --noconfirm base-devel git
     local tmpdir
     tmpdir="$(mktemp -d)"
     trap 'rm -rf "$tmpdir"' RETURN
@@ -220,7 +294,9 @@ ensure_aur_helper() {
 
 ALL_MODULES=(
     "core-desktop"
-    "shell-dev"
+    "shell-core"
+    "neovim-dev"
+    "ssh-client"
     "system-monitors"
     "audio-visuals"
     "screen-recording"
@@ -229,32 +305,53 @@ ALL_MODULES=(
     "workstation-apps"
 )
 
+APT_MODULES=(
+    "shell-core"
+    "neovim-dev"
+    "ssh-client"
+    "system-monitors"
+)
+
+available_modules() {
+    if [[ "$PKG_MGR" == "pacman" ]]; then
+        printf '%s\n' "${ALL_MODULES[@]}"
+    else
+        printf '%s\n' "${APT_MODULES[@]}"
+    fi
+}
+
 module_label() {
     case "$1" in
         core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + SDDM + imv/mpv/zathura" ;;
-        shell-dev)        echo "shell-dev         | Zsh + Oh My Zsh/p10k + Neovim + Git + SSH + yazi + tmux" ;;
-        system-monitors)  echo "system-monitors   | btop + fastfetch" ;;
+        shell-core)       echo "shell-core        | Zsh + Oh My Zsh/p10k + Git + tmux + bat" ;;
+        neovim-dev)       echo "neovim-dev        | Neovim (LazyVim) + ripgrep + fd + dev CLI tools" ;;
+        ssh-client)       echo "ssh-client        | OpenSSH client + ~/.ssh/config (homelab/laila/sabrina/dev-agents)" ;;
+        system-monitors)  echo "system-monitors   | btop + fastfetch (or fastfetch-server on headless hosts)" ;;
         audio-visuals)    echo "audio-visuals     | cava + pavucontrol + waywallen (wallpaper daemon)" ;;
         screen-recording) echo "screen-recording  | gpu-screen-recorder + slurp" ;;
-        network-security) echo "network-security  | firewalld + Tailscale setup" ;;
-        virtualization)   echo "virtualization    | QEMU/KVM + libvirt + virt-manager + FreeRDP" ;;
-        workstation-apps) echo "workstation-apps  | Bitwarden + Thunar (with archive/thumbnail plugins) + OnlyOffice + Antigravity" ;;
+        network-security) echo "network-security  | firewalld + Tailscale setup (Arch)" ;;
+        virtualization)   echo "virtualization    | QEMU/KVM + libvirt + virt-manager + FreeRDP (Arch)" ;;
+        workstation-apps) echo "workstation-apps  | Bitwarden + Thunar + OnlyOffice + Antigravity" ;;
     esac
 }
 
 preset_modules() {
     case "$1" in
         valentina)
-            echo "core-desktop shell-dev system-monitors audio-visuals screen-recording network-security workstation-apps"
+            echo "core-desktop shell-core neovim-dev ssh-client system-monitors audio-visuals screen-recording network-security workstation-apps"
             ;;
-        laila)
-            echo "core-desktop shell-dev system-monitors audio-visuals network-security virtualization workstation-apps"
+        server)
+            echo "shell-core neovim-dev ssh-client system-monitors"
             ;;
-        sabrina)
-            echo "core-desktop shell-dev system-monitors"
+        proxmox)
+            echo "shell-core system-monitors"
             ;;
         custom)
-            echo "core-desktop shell-dev"
+            if [[ "$PKG_MGR" == "pacman" ]]; then
+                echo "core-desktop shell-core"
+            else
+                echo "shell-core"
+            fi
             ;;
     esac
 }
@@ -267,14 +364,23 @@ select_profile() {
     local detected
     detected="$(detect_default_profile)"
 
-    local choices=(
-        "valentina - Main Laptop (i5-1135G7, 16GB, dual monitor, full FX & apps)"
-        "laila     - OptiPlex Secondary (i5-8400, 24GB, Windows VM host)"
-        "sabrina   - Old ASUS Lite (AMD A6-9225, 12GB, no animations/blur/daemons)"
-        "custom    - Choose modules manually"
-    )
+    local choices=()
+    if [[ "$PKG_MGR" == "pacman" ]]; then
+        choices+=(
+            "valentina - Arch Workstation (Hyprland + Noctalia, full desktop FX & apps)"
+            "server    - Headless Server CLI (zsh + tmux + nvim + ssh + btop + fastfetch-server)"
+            "proxmox   - Hypervisor Lean CLI (zsh + tmux + btop + fastfetch-server)"
+            "custom    - Choose modules manually"
+        )
+    else
+        choices+=(
+            "server    - Debian/Ubuntu Server & VM (zsh + tmux + nvim + ssh + btop + fastfetch-server)"
+            "proxmox   - Proxmox VE Hypervisor (lean CLI: zsh + tmux + btop + fastfetch-server)"
+            "custom    - Choose modules manually"
+        )
+    fi
 
-    header "Select Machine Profile (detected host suggests: $detected)"
+    header "Select Machine Profile ($PKG_MGR detected; suggested: $detected)"
     local picked=""
     if $HAS_GUM; then
         # Put detected profile first so pressing Enter selects it quickly
@@ -298,7 +404,7 @@ select_profile() {
         read -r -p "Choose [1-${#choices[@]}] (default: $detected): " idx
         if [[ -z "$idx" ]]; then
             picked="$detected"
-        elif [[ "$idx" =~ ^[1-4]$ ]]; then
+        elif [[ "$idx" =~ ^[0-9]+$ ]] && ((idx >= 1 && idx <= ${#choices[@]})); then
             picked="${choices[$((idx - 1))]}"
         else
             die "Invalid selection: $idx"
@@ -319,11 +425,16 @@ select_modules() {
 
     header "Select Modules for Profile: $PROFILE"
 
+    local avail_mods=()
+    while IFS= read -r mod; do
+        avail_mods+=("$mod")
+    done < <(available_modules)
+
     if $HAS_GUM; then
         local options=()
         local selected_args=()
         local mod lbl
-        for mod in "${ALL_MODULES[@]}"; do
+        for mod in "${avail_mods[@]}"; do
             lbl="$(module_label "$mod")"
             options+=("$lbl")
             if [[ " $defaults " == *" $mod "* ]]; then
@@ -340,7 +451,7 @@ select_modules() {
     else
         SELECTED_MODULES=()
         local mod default_ans reply
-        for mod in "${ALL_MODULES[@]}"; do
+        for mod in "${avail_mods[@]}"; do
             if [[ " $defaults " == *" $mod "* ]]; then
                 default_ans="Y/n"
                 read -r -p "Include $(module_label "$mod")? [$default_ans] " reply
@@ -365,12 +476,36 @@ has_module() {
     return 1
 }
 
+validate_environment_safety() {
+    if ((EUID == 0)); then
+        if [[ "$PROFILE" == "valentina" ]]; then
+            die "Profile 'valentina' cannot be run as root. Run as your normal user."
+        fi
+        local mod
+        for mod in core-desktop audio-visuals screen-recording workstation-apps; do
+            if has_module "$mod"; then
+                die "Desktop module '$mod' cannot be installed as root. Run as your normal user."
+            fi
+        done
+    fi
+
+    if [[ "$PKG_MGR" != "pacman" ]]; then
+        local mod
+        for mod in core-desktop audio-visuals screen-recording network-security virtualization workstation-apps; do
+            if has_module "$mod"; then
+                die "Module '$mod' is only supported on Arch Linux (pacman)."
+            fi
+        done
+    fi
+}
+
 # ---------------------------------------------------------------------------
 # Package & stow resolution for chosen modules
 # ---------------------------------------------------------------------------
 
 build_plan() {
     PACMAN_PKGS=()
+    APT_PKGS=()
     AUR_PKGS=()
     STOW_PKGS=()
 
@@ -378,13 +513,45 @@ build_plan() {
         PACMAN_PKGS+=(hyprland noctalia uwsm kitty wl-clipboard sddm breeze gnome-keyring trash-cli hyprpicker ydotool bluez-utils imv mpv zathura zathura-pdf-mupdf)
         STOW_PKGS+=(hyprland noctalia uwsm kitty)
     fi
-    if has_module "shell-dev"; then
-        PACMAN_PKGS+=(zsh neovim git openssh bat xdg-user-dirs yazi tmux pacman-contrib reflector)
-        STOW_PKGS+=(zsh nvim git ssh)
+    if has_module "shell-core"; then
+        STOW_PKGS+=(zsh git tmux)
+        if [[ "$PKG_MGR" == "pacman" ]]; then
+            PACMAN_PKGS+=(zsh git tmux bat)
+        else
+            APT_PKGS+=(zsh git tmux bat curl ca-certificates)
+        fi
+    fi
+    if has_module "neovim-dev"; then
+        STOW_PKGS+=(nvim)
+        if [[ "$PKG_MGR" == "pacman" ]]; then
+            PACMAN_PKGS+=(neovim ripgrep fd yazi xdg-user-dirs pacman-contrib reflector)
+        else
+            APT_PKGS+=(neovim ripgrep fd-find unzip gcc)
+        fi
+    fi
+    if has_module "ssh-client"; then
+        if ((EUID == 0)) && [[ -d /etc/pve ]]; then
+            warn "Skipping stow of 'ssh' as root on Proxmox VE (/etc/pve detected) to keep cluster /root/.ssh intact."
+        else
+            STOW_PKGS+=(ssh)
+        fi
+        if [[ "$PKG_MGR" == "pacman" ]]; then
+            PACMAN_PKGS+=(openssh)
+        else
+            APT_PKGS+=(openssh-client)
+        fi
     fi
     if has_module "system-monitors"; then
-        PACMAN_PKGS+=(btop fastfetch)
-        STOW_PKGS+=(btop fastfetch)
+        if has_module "core-desktop"; then
+            STOW_PKGS+=(btop fastfetch)
+        else
+            STOW_PKGS+=(btop fastfetch-server)
+        fi
+        if [[ "$PKG_MGR" == "pacman" ]]; then
+            PACMAN_PKGS+=(btop fastfetch)
+        else
+            APT_PKGS+=(btop fastfetch)
+        fi
     fi
     if has_module "audio-visuals"; then
         PACMAN_PKGS+=(cava pavucontrol)
@@ -404,36 +571,70 @@ build_plan() {
 }
 
 install_packages() {
-    if ((${#PACMAN_PKGS[@]} > 0)); then
-        local missing_pacman=()
-        local pkg
-        for pkg in "${PACMAN_PKGS[@]}"; do
-            pacman -Q "$pkg" >/dev/null 2>&1 || missing_pacman+=("$pkg")
-        done
-        if ((${#missing_pacman[@]} > 0)); then
-            info "Installing official Arch packages: ${missing_pacman[*]}"
-            run_cmd sudo pacman -S --needed --noconfirm "${missing_pacman[@]}"
-        else
-            info "All selected official Arch packages are already installed."
-        fi
-    fi
-
-    if ((${#AUR_PKGS[@]} > 0)); then
-        local missing_aur=()
-        local pkg
-        for pkg in "${AUR_PKGS[@]}"; do
-            pacman -Q "$pkg" >/dev/null 2>&1 || missing_aur+=("$pkg")
-        done
-        if ((${#missing_aur[@]} > 0)); then
-            local helper
-            if helper="$(ensure_aur_helper)"; then
-                info "Installing AUR packages via $helper: ${missing_aur[*]}"
-                run_cmd "$helper" -S --needed --noconfirm "${missing_aur[@]}"
+    if [[ "$PKG_MGR" == "pacman" ]]; then
+        if ((${#PACMAN_PKGS[@]} > 0)); then
+            local missing_pacman=()
+            local pkg
+            for pkg in "${PACMAN_PKGS[@]}"; do
+                pacman -Q "$pkg" >/dev/null 2>&1 || missing_pacman+=("$pkg")
+            done
+            if ((${#missing_pacman[@]} > 0)); then
+                info "Installing official Arch packages: ${missing_pacman[*]}"
+                run_cmd as_root pacman -S --needed --noconfirm "${missing_pacman[@]}"
             else
-                warn "Skipping AUR packages (no AUR helper installed): ${missing_aur[*]}"
+                info "All selected official Arch packages are already installed."
             fi
-        else
-            info "All selected AUR packages are already installed."
+        fi
+
+        if ((${#AUR_PKGS[@]} > 0)); then
+            local missing_aur=()
+            local pkg
+            for pkg in "${AUR_PKGS[@]}"; do
+                pacman -Q "$pkg" >/dev/null 2>&1 || missing_aur+=("$pkg")
+            done
+            if ((${#missing_aur[@]} > 0)); then
+                local helper
+                if helper="$(ensure_aur_helper)"; then
+                    info "Installing AUR packages via $helper: ${missing_aur[*]}"
+                    run_cmd "$helper" -S --needed --noconfirm "${missing_aur[@]}"
+                else
+                    warn "Skipping AUR packages (no AUR helper installed): ${missing_aur[*]}"
+                fi
+            else
+                info "All selected AUR packages are already installed."
+            fi
+        fi
+    else
+        if ((${#APT_PKGS[@]} > 0)); then
+            local not_installed=()
+            local pkg
+            for pkg in "${APT_PKGS[@]}"; do
+                apt_is_installed "$pkg" || not_installed+=("$pkg")
+            done
+            if ((${#not_installed[@]} > 0)); then
+                if ! $DRY_RUN; then
+                    apt_update_once
+                fi
+                local missing_apt=()
+                for pkg in "${not_installed[@]}"; do
+                    if apt_in_repo "$pkg"; then
+                        missing_apt+=("$pkg")
+                    else
+                        warn "Package '$pkg' is not available in apt repositories; skipping."
+                    fi
+                done
+                if ((${#missing_apt[@]} > 0)); then
+                    if $DRY_RUN; then
+                        apt_update_once
+                    fi
+                    info "Installing apt packages: ${missing_apt[*]}"
+                    run_cmd as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing_apt[@]}"
+                else
+                    info "No installable missing apt packages remain."
+                fi
+            else
+                info "All selected apt packages are already installed."
+            fi
         fi
     fi
 }
@@ -494,7 +695,7 @@ stow_packages() {
 
     stow --restow --ignore="$STOW_IGNORE" --dir="$REPO_DIR" --target="$HOME" "${STOW_PKGS[@]}"
 
-    if has_module "shell-dev" && [[ -d "$HOME/.ssh" ]]; then
+    if [[ " ${STOW_PKGS[*]} " == *" ssh "* ]] && [[ -d "$HOME/.ssh" ]]; then
         chmod 700 "$HOME/.ssh"
         [[ -f "$HOME/.ssh/config" ]] && chmod 600 "$HOME/.ssh/config"
     fi
@@ -503,6 +704,40 @@ stow_packages() {
 # ---------------------------------------------------------------------------
 # Per-module post-stow configuration
 # ---------------------------------------------------------------------------
+
+ensure_debian_bin_links() {
+    [[ "$PKG_MGR" == "apt" ]] || return 0
+
+    local bin_dir="$HOME/.local/bin"
+    local -A link_map=(
+        [bat]="batcat"
+        [fd]="fdfind"
+    )
+
+    local short_name target_name target_bin dst
+    for short_name in "${!link_map[@]}"; do
+        target_name="${link_map[$short_name]}"
+        target_bin="$(command -v "$target_name" 2>/dev/null || true)"
+        if [[ -z "$target_bin" ]]; then
+            # In dry-run, show planned link if the Debian package is about to be installed
+            if $DRY_RUN && { { [[ "$short_name" == "bat" ]] && has_module "shell-core"; } || { [[ "$short_name" == "fd" ]] && has_module "neovim-dev"; }; }; then
+                if ! command -v "$short_name" >/dev/null 2>&1 && [[ ! -e "$bin_dir/$short_name" ]]; then
+                    printf '[dry-run] ln -s /usr/bin/%s %s/%s (if installed by apt)\n' "$target_name" "$bin_dir" "$short_name"
+                fi
+            fi
+            continue
+        fi
+        if command -v "$short_name" >/dev/null 2>&1; then
+            continue
+        fi
+        dst="$bin_dir/$short_name"
+        if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+            info "Linking $dst -> $target_bin"
+            run_cmd mkdir -p "$bin_dir"
+            run_cmd ln -s "$target_bin" "$dst"
+        fi
+    done
+}
 
 configure_hyprland_profile() {
     has_module "core-desktop" || return 0
@@ -575,7 +810,7 @@ configure_hyprland_profile() {
 }
 
 bootstrap_zsh() {
-    has_module "shell-dev" || return 0
+    has_module "shell-core" || return 0
 
     local omz_dir="$HOME/.oh-my-zsh"
     local custom_dir="${ZSH_CUSTOM:-$omz_dir/custom}"
@@ -611,6 +846,42 @@ bootstrap_zsh() {
     done
 }
 
+configure_default_shell() {
+    has_module "shell-core" || return 0
+
+    local zsh_path
+    zsh_path="$(command -v zsh 2>/dev/null || true)"
+    if [[ -z "$zsh_path" ]]; then
+        $DRY_RUN || return 0
+        zsh_path="/usr/bin/zsh"
+    fi
+
+    local target_user="${USER:-$(id -un)}"
+    local current_shell
+    current_shell="$(getent passwd "$target_user" 2>/dev/null | cut -d: -f7 || echo "${SHELL:-}")"
+
+    if [[ "$current_shell" == */zsh ]]; then
+        info "Default login shell for $target_user is already $current_shell."
+        return 0
+    fi
+
+    if ((EUID == 0)); then
+        if $NON_INTERACTIVE; then
+            info "Running as root in non-interactive mode; keeping root login shell ($current_shell). Run 'chsh -s $zsh_path root' manually if desired."
+        elif confirm_action_default_no "Change root login shell from '$current_shell' to '$zsh_path'?"; then
+            run_cmd chsh -s "$zsh_path" root
+        else
+            info "Keeping root login shell ($current_shell)."
+        fi
+    else
+        if $NON_INTERACTIVE || confirm_action "Set $zsh_path as default login shell for $target_user?"; then
+            run_cmd as_root chsh -s "$zsh_path" "$target_user"
+        else
+            info "Keeping login shell ($current_shell)."
+        fi
+    fi
+}
+
 configure_system_modules() {
     if has_module "network-security"; then
         header "Network & Security (firewalld + Tailscale)"
@@ -625,14 +896,15 @@ configure_system_modules() {
 
     if has_module "virtualization"; then
         header "Virtualization (libvirtd)"
+        local target_user="${USER:-$(id -un)}"
         if $DRY_RUN; then
-            printf '[dry-run] sudo systemctl enable --now libvirtd\n'
-            printf '[dry-run] sudo usermod -aG libvirt %s\n' "$USER"
+            printf '[dry-run] as_root systemctl enable --now libvirtd\n'
+            printf '[dry-run] as_root usermod -aG libvirt %s\n' "$target_user"
         else
-            sudo systemctl enable --now libvirtd
-            if ! id -nG "$USER" | grep -qw libvirt; then
-                sudo usermod -aG libvirt "$USER"
-                info "Added $USER to libvirt group (re-login to take effect)."
+            as_root systemctl enable --now libvirtd
+            if ! id -nG "$target_user" | grep -qw libvirt; then
+                as_root usermod -aG libvirt "$target_user"
+                info "Added $target_user to libvirt group (re-login to take effect)."
             fi
         fi
     fi
@@ -653,20 +925,26 @@ verify_setup() {
 
 print_summary() {
     header "Setup Plan"
+    printf '  OS / Pkg Mgr:    %s\n' "$PKG_MGR"
     printf '  Profile:         %s\n' "$PROFILE"
     printf '  Modules:         %s\n' "${SELECTED_MODULES[*]}"
     printf '  Stow packages:   %s\n' "${STOW_PKGS[*]:-(none)}"
-    printf '  Pacman packages: %s\n' "${PACMAN_PKGS[*]:-(none)}"
-    printf '  AUR packages:    %s\n' "${AUR_PKGS[*]:-(none)}"
+    if [[ "$PKG_MGR" == "pacman" ]]; then
+        printf '  Pacman packages: %s\n' "${PACMAN_PKGS[*]:-(none)}"
+        printf '  AUR packages:    %s\n' "${AUR_PKGS[*]:-(none)}"
+    else
+        printf '  Apt packages:    %s\n' "${APT_PKGS[*]:-(none)}"
+    fi
     printf '  Dry run:         %s\n\n' "$DRY_RUN"
 }
 
 main() {
-    ((EUID != 0)) || die "Run ./setup.sh as your normal user (it invokes sudo only when needed)."
     parse_args "$@"
+    detect_pkg_mgr
     bootstrap_prereqs
     select_profile
     select_modules
+    validate_environment_safety
     build_plan
     print_summary
 
@@ -676,8 +954,10 @@ main() {
 
     install_packages
     stow_packages
+    ensure_debian_bin_links
     configure_hyprland_profile
     bootstrap_zsh
+    configure_default_shell
     configure_system_modules
     verify_setup
 
