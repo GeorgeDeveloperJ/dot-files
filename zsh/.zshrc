@@ -14,6 +14,8 @@ fi
 # Oh My Zsh configuration
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
+# Disable url-quote-magic/bracketed-paste-magic (avoids escaped URLs and slow pastes with autosuggestions/syntax-highlighting)
+DISABLE_MAGIC_FUNCTIONS="true"
 
 # Plugins
 plugins=(
