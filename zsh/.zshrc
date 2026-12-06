@@ -75,6 +75,17 @@ if [[ -d "$HOME/.gemini/config/skills" ]]; then
   alias sync-skills='cd ~/.gemini/config/skills && git pull --rebase && git add . && git commit -m "update skills $(date +%F)" && git push && cd -'
 fi
 
+# Server package update shortcuts (Debian/Ubuntu/Proxmox)
+if command -v apt >/dev/null 2>&1; then
+  _apt_sudo=""
+  (( EUID != 0 )) && _apt_sudo="sudo "
+  alias update="${_apt_sudo}apt update && ${_apt_sudo}apt upgrade"
+  alias update-y="${_apt_sudo}apt update && ${_apt_sudo}apt upgrade -y"
+  alias update-full="${_apt_sudo}apt update && ${_apt_sudo}apt full-upgrade"
+  alias autoremove="${_apt_sudo}apt autoremove -y && ${_apt_sudo}apt autoclean"
+  unset _apt_sudo
+fi
+
 # Tailscale shortcuts
 if command -v tailscale >/dev/null 2>&1; then
   _ts_sudo=""
