@@ -1,14 +1,14 @@
 {
   "toggles": {
     "sysmon": {
-      "btop": {
+      "btm": {
         "command": [
           "kitty",
           "--class",
-          "btop",
+          "btm",
           "-T",
-          "btop",
-          "btop"
+          "btm",
+          "btm"
         ]
       }
     }

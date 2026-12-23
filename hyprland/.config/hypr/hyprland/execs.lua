@@ -21,7 +21,7 @@ hl.on("hyprland.start", function()
 
 	-- Password manager daemon
 	if vars.enableBitwarden then
-		hl.exec_cmd("bitwarden-desktop")
+		hl.exec_cmd(vars.bitwarden)
 	end
 
 	-- Wallpaper manager daemon

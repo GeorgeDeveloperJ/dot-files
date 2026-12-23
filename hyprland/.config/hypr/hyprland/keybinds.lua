@@ -42,16 +42,20 @@ local function create_bind(keybinds, action, flags)
 end
 
 -- Launcher
-local launcher_default = normalise_keybind("SUPER + d")
+local launcher_release_keys = {
+    [normalise_keybind("SUPER + d")] = true,
+    [normalise_keybind("SUPER + SUPER_L")] = true,
+}
 create_bind(
     vars.kbLauncher,
     hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"),
     function(key)
-        return normalise_keybind(key) == launcher_default and release or nil
+        return launcher_release_keys[normalise_keybind(key)] and release or nil
     end
 )
 
 -- Misc
+create_bind(vars.kbSettings, hl.dsp.exec_cmd("noctalia msg settings-toggle"))
 create_bind(vars.kbSession, hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
 create_bind(vars.kbShowSidebar, hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
 create_bind(vars.kbClearNotifs, hl.dsp.exec_cmd("noctalia msg notification-clear-history"), locked)
@@ -63,8 +67,7 @@ create_bind(vars.kbRestoreLock, function()
     hl.dispatch(hl.dsp.exec_cmd("noctalia -d; sleep 1; noctalia msg session lock"))
 end)
 
--- Shell visibility and config reload
-create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("noctalia msg bar-toggle"), release)
+-- Shell config reload
 create_bind(
     "CTRL + SUPER + ALT + R",
     hl.dsp.exec_cmd("noctalia msg config-reload"),
@@ -104,10 +107,17 @@ create_bind(vars.kbToggleGroup, hl.dsp.group.toggle())
 create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
 create_bind(vars.kbGroupLockActive, hl.dsp.group.lock())
 
--- Window actions
-for _, dir in ipairs({ "left", "right", "up", "down" }) do
-    create_bind("SUPER + " .. dir, hl.dsp.focus({ direction = dir }))
-    create_bind("SUPER + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
+-- Window actions (arrows + vim hjkl)
+local dir_keys = {
+    { "left", "h" },
+    { "right", "l" },
+    { "up", "k" },
+    { "down", "j" },
+}
+for _, pair in ipairs(dir_keys) do
+    local dir, vim_key = pair[1], pair[2]
+    create_bind({ "SUPER + " .. dir, "SUPER + " .. vim_key }, hl.dsp.focus({ direction = dir }))
+    create_bind({ "SUPER + SHIFT + " .. dir, "SUPER + SHIFT + " .. vim_key }, hl.dsp.window.move({ direction = dir }))
 end
 
 create_bind(vars.kbWindowDecreaseWidth, fn.resize_active_window(-10, 0), repeating)
@@ -139,7 +149,7 @@ create_bind(vars.kbWindowFullscreen, hl.dsp.window.fullscreen({ mode = "fullscre
 create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "maximized" }))
 create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float())
 create_bind(vars.kbCloseWindow, hl.dsp.window.close())
-create_bind(vars.kbForceKillWindow, hl.dsp.exec_cmd("hyprctl dispatch killactive"))
+create_bind(vars.kbForceKillWindow, hl.dsp.window.kill())
 
 -- Special workspace toggles
 create_bind(vars.kbSpecialWs, fn.toggle("specialws"))
@@ -157,6 +167,31 @@ create_bind(vars.kbAntigravity, hl.dsp.exec_cmd(vars.antigravity))
 create_bind(vars.kbAntigravityIde, hl.dsp.exec_cmd(vars.antigravityIde))
 create_bind(vars.kbAntigravityCli, hl.dsp.exec_cmd(vars.antigravityCli))
 
+-- Focus existing window by class, or launch command if not running
+local function focus_or_launch(class_name, cmd)
+    return function()
+        local clients = hl.get_windows() or {}
+        for _, w in ipairs(clients) do
+            if w.class == class_name then
+                if w.workspace and w.workspace.id then
+                    hl.dispatch(hl.dsp.focus({ workspace = w.workspace.id }))
+                end
+                if w.address then
+                    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+                else
+                    hl.dispatch(hl.dsp.focus({ window = w }))
+                end
+                return
+            end
+        end
+        hl.dispatch(hl.dsp.exec_cmd(cmd))
+    end
+end
+
+create_bind(vars.kbClaude, focus_or_launch("com.anthropic.Claude", vars.claude))
+create_bind(vars.kbClaudeNewChat, hl.dsp.exec_cmd(vars.claudeNewChat))
+create_bind(vars.kbClaudeNewCode, hl.dsp.exec_cmd(vars.claudeNewCode))
+
 -- Scratchpad Dropdown Terminal
 create_bind(vars.kbScratchpad, function()
     local clients = hl.get_windows() or {}
@@ -171,6 +206,22 @@ create_bind(vars.kbScratchpad, function()
         hl.dispatch(hl.dsp.exec_cmd("kitty --class scratchpad_term", { workspace = "special:scratchpad" }))
     end
     hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad"))
+end)
+
+-- Floating translucent Cava strip toggle
+create_bind(vars.kbCavaStrip, function()
+    local clients = hl.get_windows() or {}
+    for _, w in ipairs(clients) do
+        if w.class == "cava_strip" then
+            if w.address then
+                hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
+            else
+                hl.dispatch(hl.dsp.window.close({ window = w }))
+            end
+            return
+        end
+    end
+    hl.dispatch(hl.dsp.exec_cmd("kitty --class cava_strip -T cava_strip -o background_opacity=0.65 -o window_padding_width=8 -o confirm_os_window_close=0 -o tab_bar_style=hidden -o remember_window_size=no cava"))
 end)
 
 -- Hyprland Config Hot-Reload
@@ -239,7 +290,22 @@ if vars.enableLaptopDisplayToggle then
             hl.monitor({ output = "eDP-1", disabled = true })
             os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen disabled" &')
         else
-            hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false })
+            local edp_cfg = { output = "eDP-1", mode = "preferred", position = "0x0", scale = 1, disabled = false }
+            if type(vars.monitors) == "table" then
+                for _, m in ipairs(vars.monitors) do
+                    if m.output == "eDP-1" then
+                        edp_cfg = {
+                            output = m.output,
+                            mode = m.mode or "preferred",
+                            position = m.position or "0x0",
+                            scale = m.scale or 1,
+                            disabled = false,
+                        }
+                        break
+                    end
+                end
+            end
+            hl.monitor(edp_cfg)
             os.execute('notify-send -u low -i video-display-symbolic "Display" "Laptop screen enabled" &')
         end
     end

@@ -97,14 +97,14 @@ local json       = require("utils.json") -- rxi's peak library
 local function default_config()
     return {
         sysmon = {
-            btop = {
+            btm = {
                 enable  = true,
-                match   = { { class = "btop", title = "btop", workspace = { name = "special:sysmon" } } },
-                command = { "kitty", "--class", "btop", "-T", "btop", "btop" },
+                match   = { { class = "btm", title = "btm", workspace = { name = "special:sysmon" } } },
+                command = { "kitty", "--class", "btm", "-T", "btm", "btm" },
             },
         },
         todo = {
-            todoist = { enable = true, match = { { class = "todoist" } }, command = { "todoist" }, move = true },
+            obsidian = { enable = true, match = { { class = "md.obsidian.Obsidian" } }, command = { "obsidian" }, move = true },
         },
     }
 end

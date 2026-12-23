@@ -11,10 +11,13 @@ return {
     editor                     = "nvim",
     fileExplorer               = "thunar",
     audioSettings              = "pavucontrol",
-    bitwarden                  = "bitwarden-desktop",
+    bitwarden                  = "bitwarden",
     antigravity                = "/usr/bin/antigravity",
     antigravityIde             = "/usr/bin/antigravity-ide",
     antigravityCli             = "kitty -e agy",
+    claude                     = "claude-desktop",
+    claudeNewChat              = 'claude-desktop "claude://claude.ai/new?surface=chat&source=desktop_action"',
+    claudeNewCode              = 'claude-desktop "claude://code/new?source=desktop_action"',
 
     -- Touchpad
     touchpadDisableTyping      = true,
@@ -125,13 +128,16 @@ return {
     -- Apps
     kbTerminal                 = "SUPER + Return",
     kbBrowser                  = "SUPER + W",
-    kbEditor                   = "SUPER + C",
+    kbEditor                   = "SUPER + SHIFT + Return",
     kbFileExplorer             = "SUPER + E",
     kbAudioSettings            = "CTRL + ALT + V",
     kbBitwarden                = "SUPER + B",
     kbAntigravity              = "SUPER + A",
     kbAntigravityIde           = "SUPER + SHIFT + A",
     kbAntigravityCli           = "SUPER + ALT + A",
+    kbClaude                   = "SUPER + C",
+    kbClaudeNewChat            = "SUPER + ALT + C",
+    kbClaudeNewCode            = "CTRL + SUPER + C",
     kbScratchpad               = "SUPER + Grave",
     kbReload                   = "SUPER + SHIFT + R",
     kbForceKillWindow          = "SUPER + SHIFT + Q",
@@ -154,13 +160,15 @@ return {
 
     -- Misc
     kbLauncher                 = "SUPER + SUPER_L",
+    kbSettings                 = "SUPER + I",
+    kbCavaStrip                = "SUPER + M",
     kbSession                  = "CTRL + ALT + Delete",
     kbShowSidebar              = "SUPER + N",
     kbClearNotifs              = "CTRL + ALT + C",
-    kbShowPanels               = "SUPER + K",
-    kbLock                     = "SUPER + L",
-    kbRestoreLock              = "SUPER + ALT + L",
-    kbSleep                    = "SUPER + SHIFT + L",
+    kbShowPanels               = "SUPER + Y",
+    kbLock                     = "SUPER + Escape",
+    kbRestoreLock              = "SUPER + ALT + Escape",
+    kbSleep                    = "SUPER + SHIFT + Escape",
 
     -- Clipboard and emoji picker
     kbClipboard                = "SUPER + V",

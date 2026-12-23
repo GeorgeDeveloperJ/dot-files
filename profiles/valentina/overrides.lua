@@ -16,8 +16,8 @@ return {
 
     -- Dual-monitor layout (External KTC + laptop panel)
     monitors = {
-        { output = "HDMI-A-1", mode = "1920x1080@99.65", position = "1920x0", scale = 1 },
-        { output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 },
+        { output = "HDMI-A-1", mode = "1920x1080@60", position = "0x0", scale = 1 },
+        { output = "eDP-1", mode = "preferred", position = "1920x0", scale = 1 },
     },
 
     -- Dual-monitor workspace routing
@@ -30,7 +30,7 @@ return {
         { workspace = "6", monitor = "eDP-1" },
         { workspace = "7", monitor = "eDP-1" },
         { workspace = "8", monitor = "eDP-1", default = true },
-        { workspace = "9", monitor = "eDP-1" },
+        { workspace = "9", monitor = "HDMI-A-1" },
         { workspace = "10", monitor = "eDP-1" },
     },
 }

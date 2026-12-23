@@ -54,8 +54,24 @@ local todo_app_tag = "todo_app"
 -- Apply default opacity to all windows except fullscreen
 hl.window_rule({ match = { fullscreen = false }, opacity = vars.windowOpacity .. " override" })
 
+-- Keep Kitty text crisp; translucency is handled via Kitty's background_opacity
+hl.window_rule({ match = { class = "kitty" }, opacity = "1.0 override" })
+
 -- Center all floating windows except xwayland windows (xwayland popups count as windows)
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
+
+-- Floating translucent Cava visualizer strip (placed after float-center rule)
+hl.window_rule({
+    match            = { class = "cava_strip" },
+    float            = true,
+    pin              = true,
+    no_initial_focus = true,
+    border_size      = 0,
+    no_shadow        = true,
+    opacity          = "1.0 override",
+    size             = "(monitor_w*0.52) (monitor_h*0.18)",
+    move             = "((monitor_w-window_w)/2) (monitor_h-window_h-24)",
+})
 
 -- Picture in picture (move and resize done via resizer in execs.lua)
 hl.window_rule({
@@ -123,9 +139,10 @@ tagged_rule(ws_remote_tag, {
     "xfreerdp|wlfreerdp|sdl-freerdp",
 }, "class")
 
--- Workspace 9: Antigravity Agent GUI
+-- Workspace 9: Antigravity Agent GUI & Claude Desktop
 tagged_rule(ws_agent_tag, {
     "antigravity|Antigravity",
+    "com.anthropic.Claude",
 }, "class")
 
 -- Workspace 10: Game Launchers
@@ -144,6 +161,7 @@ tagged_rule(ws_launcher_tag, {
 tagged_rule(opaque_tag, {
     "foot|footclient|kitty|scratchpad_term",               -- Terminals
     "antigravity.*|Antigravity.*|code|code-oss|vscodium",  -- Code Editors
+    "com.anthropic.Claude",                                -- Claude Desktop
     "DesktopEditors|onlyoffice-desktopeditors|org.pwmt.zathura|zathura", -- Office & Documents
     "equibop|discord|vesktop|com.rtosta.zapzap|zapzap|org.telegram.desktop|TelegramDesktop|Signal|Slack", -- Communication
     "feh|imv|swappy",                                      -- Image viewers
@@ -220,8 +238,8 @@ tagged_rule(xwl_popup_tag, {
 
 
 -- Special scratchpads
-tagged_rule(system_monitor_tag, { "btop" }, "class")
-tagged_rule(todo_app_tag, { "todoist" }, "class")
+tagged_rule(system_monitor_tag, { "btm", "btop" }, "class")
+tagged_rule(todo_app_tag, { "md.obsidian.Obsidian" }, "class")
 
 -- Quake-style dropdown scratchpad terminal
 hl.window_rule({

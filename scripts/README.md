@@ -19,9 +19,13 @@ stow --ignore='(current\.lua|overrides\.lua|user\.lua)$' --target="$HOME" hyprla
 Desktop shortcuts:
 
 - Super+D: launcher; Super+Grave: dropdown scratchpad terminal
-- Super+Return: terminal; Super+Shift+1–0: move window to workspace
-- Super+N: control center; Ctrl+Alt+Delete: session menu
-- Super+L: lock; Super+V: clipboard; Super+Period: emoji search
+- Super+Return: terminal; Super+Shift+Return: Neovim; Super+Shift+1–0: move window to workspace
+- Super+C: Claude Desktop (focus or launch); Super+Alt+C: new chat; Ctrl+Super+C: new Code session
+- Super+H/J/K/L & arrows: focus window (+Shift to move)
+- Super+R: Obsidian notes scratchpad; Super+Y: toggle bar; Super+N: control center
+- Super+I: Noctalia settings; Super+M: floating Cava strip; Ctrl+Shift+Escape: system monitor (`btm`)
+- Super+Escape: lock (+Shift sleep, +Alt restore lock); Ctrl+Alt+Delete: session menu
+- Super+Shift+Q: force kill window; Super+V: clipboard; Super+Period: emoji search
 - Print: screenshot; Super+Shift+S: annotate; Super+Shift+Alt+S: region
 - Ctrl+Alt+R: toggle recording; Super+Alt+R: recording with desktop audio
 - Super+Shift+Alt+R: toggle region recording
