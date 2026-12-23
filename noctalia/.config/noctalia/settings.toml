@@ -66,8 +66,16 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@HDMI-A-1" ]
 
 [theme]
 mode = "dark"
-source = "wallpaper"
-wallpaper_scheme = "m3-content"
+source = "builtin"
+builtin = "Kanagawa"
+terminal_colors = "palette"
+
+    [theme.templates]
+    enable_builtin_templates = true
+    builtin_ids = [ "kitty", "hyprland", "cava", "gtk3", "gtk4", "qt" ]
+
+[wallpaper]
+enabled = false
 
 [wallpaper.default]
 path = "/home/george_santana/Pictures/Wallpapers/dragons.png"
