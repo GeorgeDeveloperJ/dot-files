@@ -1,77 +1,127 @@
-//   _____ _____ _____ _____ _____ _____ _____ _____ _____ 
-//  |   __|  _  |   __|_   _|   __|   __|_   _|     |  |  |
-//  |   __|     |__   | | | |   __|   __| | | |   --|     |
-//  |__|  |__|__|_____| |_| |__|  |_____| |_| |_____|__|__|  ARCH  
-//
-//  by Bina
-
-
-// execute with: fastfetch --colors-block-range-start 9 --colors-block-width 3
-
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
         "source": "~/.local/share/fastfetch/ascii/arch.txt",
+        "color": {
+            "1": "blue",
+            "2": "cyan"
+        },
         "padding": {
             "top": 2,
-            "right": 6
+            "left": 2,
+            "right": 4
         }
     },
     "display": {
-        "separator": " "
+        "separator": " ",
+        "key": {
+            "width": 14
+        }
     },
     "modules": [
-	"break",
-	"break",
-	{
-            "type": "title",
-            "keyWidth": 10
-        },
         "break",
         {
+            "type": "custom",
+            "format": "╭─ {#blue}System{#} ──────────────────────────────────────────────────────────────"
+        },
+        {
             "type": "os",
-            "key": " ",
-            "keyColor": "33",  // = color3
+            "key": "│  OS",
+            "keyColor": "blue"
+        },
+        {
+            "type": "host",
+            "key": "│ 󰌢 Host",
+            "keyColor": "blue",
+            "format": "{name}"
         },
         {
             "type": "kernel",
-            "key": " ",
-            "keyColor": "33",
+            "key": "│  Kernel",
+            "keyColor": "blue"
         },
         {
             "type": "packages",
-            "format": "{} (pacman)",
-            "key": " ",
-            "keyColor": "33",  
-        },
-        {
-            "type": "shell",
-            "key": " ",
-            "keyColor": "33", 
-        },
-        {
-            "type": "terminal",
-            "key": " ",
-            "keyColor": "33", 
-        },
-        {
-            "type": "wm",
-            "key": " ",
-            "keyColor": "33", 
+            "key": "│  Pkgs",
+            "keyColor": "blue"
         },
         {
             "type": "uptime",
-            "key": " ",
-            "keyColor": "33", 
+            "key": "│  Uptime",
+            "keyColor": "blue"
         },
         {
-            "type": "media",
-            "key": "󰝚 ",
-            "keyColor": "33", 
+            "type": "custom",
+            "format": "├─ {#cyan}Hardware{#} ────────────────────────────────────────────────────────────"
         },
-        "break",
-        "colors",
-        "break",
-        "break",
+        {
+            "type": "cpu",
+            "key": "│  CPU",
+            "keyColor": "cyan",
+            "format": "{name}"
+        },
+        {
+            "type": "gpu",
+            "key": "│ 󰢮 GPU",
+            "keyColor": "cyan",
+            "format": "{name}"
+        },
+        {
+            "type": "memory",
+            "key": "│  Memory",
+            "keyColor": "cyan"
+        },
+        {
+            "type": "disk",
+            "key": "│ 󰋊 Root",
+            "keyColor": "cyan",
+            "folders": "/"
+        },
+        {
+            "type": "disk",
+            "key": "│ 󰋊 Home",
+            "keyColor": "cyan",
+            "folders": "/home"
+        },
+        {
+            "type": "battery",
+            "key": "│ 󰁹 Battery",
+            "keyColor": "cyan"
+        },
+        {
+            "type": "custom",
+            "format": "├─ {#yellow}Session{#} ─────────────────────────────────────────────────────────────"
+        },
+        {
+            "type": "wm",
+            "key": "│  WM",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "shell",
+            "key": "│  Shell",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "terminal",
+            "key": "│  Term",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "localip",
+            "key": "│ 󰩟 IP",
+            "keyColor": "yellow",
+            "compact": true
+        },
+        {
+            "type": "custom",
+            "format": "╰─ {#green}Palette{#} ─────────────────────────────────────────────────────────────"
+        },
+        {
+            "type": "colors",
+            "paddingLeft": 2,
+            "symbol": "circle"
+        },
+        "break"
     ]
 }
