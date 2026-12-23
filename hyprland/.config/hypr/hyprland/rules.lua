@@ -34,12 +34,12 @@ local xwl_popup_tag = "xwl_popup"
 local ws_browser_tag  = "ws_browser"   -- Workspace 1: Web Browsers
 local ws_code_tag     = "ws_code"      -- Workspace 2: Code IDEs
 local ws_office_tag   = "ws_office"    -- Workspace 3: Office & Documents
-local ws_media_tag    = "ws_media"     -- Workspace 4: Media & Audio Players
+local ws_agent_tag    = "ws_agent"     -- Workspace 4: Antigravity Agent GUI & Claude Desktop
 local ws_game_tag     = "ws_game"      -- Workspace 5: Running Games
 local ws_chat_tag     = "ws_chat"      -- Workspace 6: Primary Chat (Vesktop + ZapZap)
 local ws_social_tag   = "ws_social"    -- Workspace 7: Secondary Chat (Telegram, Signal, Slack)
 local ws_remote_tag   = "ws_remote"    -- Workspace 8: Remote Desktop & Virtualization
-local ws_agent_tag    = "ws_agent"     -- Workspace 9: Antigravity Agent GUI
+local ws_media_tag    = "ws_media"     -- Workspace 9: Media & Audio Players
 local ws_launcher_tag = "ws_launcher"  -- Workspace 10: Game Launchers
 
 -- Special scratchpad tags
@@ -103,7 +103,7 @@ tagged_rule(ws_office_tag, {
     "org.pwmt.zathura|zathura",
 }, "class")
 
--- Workspace 4: Media & Audio Players
+-- Workspace 9: Media & Audio Players
 tagged_rule(ws_media_tag, {
     "feishin|Supersonic|Plexamp",
     "Spotify|Cider",
@@ -139,7 +139,7 @@ tagged_rule(ws_remote_tag, {
     "xfreerdp|wlfreerdp|sdl-freerdp",
 }, "class")
 
--- Workspace 9: Antigravity Agent GUI & Claude Desktop
+-- Workspace 4: Antigravity Agent GUI & Claude Desktop
 tagged_rule(ws_agent_tag, {
     "antigravity|Antigravity",
     "com.anthropic.Claude",
@@ -282,12 +282,12 @@ tagged_rule(float_tag, {
 create_tag(ws_browser_tag,  { workspace = "1" })
 create_tag(ws_code_tag,     { workspace = "2" })
 create_tag(ws_office_tag,   { workspace = "3" })
-create_tag(ws_media_tag,    { workspace = "4" })
+create_tag(ws_agent_tag,    { workspace = "4" })
 create_tag(ws_game_tag,     { workspace = "5" })
 create_tag(ws_chat_tag,     { workspace = "6" })
 create_tag(ws_social_tag,   { workspace = "7" })
 create_tag(ws_remote_tag,   { workspace = "8" })
-create_tag(ws_agent_tag,    { workspace = "9" })
+create_tag(ws_media_tag,    { workspace = "9" })
 create_tag(ws_launcher_tag, { workspace = "10" })
 
 -- Style & Behavior Tags

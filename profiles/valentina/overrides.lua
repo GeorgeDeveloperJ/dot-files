@@ -30,7 +30,7 @@ return {
         { workspace = "6", monitor = "eDP-1" },
         { workspace = "7", monitor = "eDP-1" },
         { workspace = "8", monitor = "eDP-1", default = true },
-        { workspace = "9", monitor = "HDMI-A-1" },
+        { workspace = "9", monitor = "eDP-1" },
         { workspace = "10", monitor = "eDP-1" },
     },
 }
