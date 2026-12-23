@@ -29,7 +29,7 @@ PROFILE ?= $(DETECTED_PROFILE)
 SERVERS ?= homelab sabrina laila-pve dev-agents
 
 ifeq ($(PROFILE),valentina)
-    STOW_PKGS := hyprland noctalia uwsm kitty zsh git tmux nvim ssh btop fastfetch cava
+    STOW_PKGS := hyprland noctalia uwsm kitty zsh git tmux nvim ssh btop bottom fastfetch cava
     UPDATE_DEPS := pull stow overrides check reload
 else ifeq ($(PROFILE),server)
     STOW_PKGS := zsh git tmux nvim ssh btop fastfetch-server
@@ -118,7 +118,7 @@ stow:
 		done < <(find "$(REPO_DIR)/$$pkg" -mindepth 1 \( -type f -o -type l \) -print0); \
 	done
 ifeq ($(PROFILE),valentina)
-	@mkdir -p "$(HOME)/.config/hypr" "$(HOME)/.config/kitty/themes" 2>/dev/null || true
+	@mkdir -p "$(HOME)/.config/hypr" "$(HOME)/.config/kitty/themes" "$(HOME)/.config/cava/themes" 2>/dev/null || true
 endif
 	@echo ":: Stowing packages for $(PROFILE): $(STOW_PKGS)"
 	stow --restow --ignore='$(STOW_IGNORE)' --dir="$(REPO_DIR)" --target="$(HOME)" $(STOW_PKGS)
@@ -131,6 +131,7 @@ endif
 ifeq ($(PROFILE),valentina)
 	@[[ -e "$(HOME)/.config/hypr/noctalia.lua" ]] || cp "$(REPO_DIR)/profiles/shared/noctalia.lua" "$(HOME)/.config/hypr/noctalia.lua"
 	@[[ -e "$(HOME)/.config/kitty/themes/noctalia.conf" ]] || cp "$(REPO_DIR)/profiles/shared/kitty-noctalia.conf" "$(HOME)/.config/kitty/themes/noctalia.conf"
+	@[[ -e "$(HOME)/.config/cava/themes/noctalia" ]] || cp "$(REPO_DIR)/profiles/shared/cava-noctalia" "$(HOME)/.config/cava/themes/noctalia"
 endif
 
 overrides:

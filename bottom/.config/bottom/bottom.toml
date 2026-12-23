@@ -1,0 +1,65 @@
+# bottom (btm) configuration — clean, readable layout using ANSI terminal colors
+# so it automatically follows Noctalia's active Kitty palette (Kanagawa Wave by default).
+
+[flags]
+rate = 1000
+temperature_type = "celsius"
+dot_marker = true
+hide_table_gap = false
+group_processes = true
+enable_cache_memory = true
+default_time_value = 60000
+show_table_scroll_position = true
+
+[processes]
+columns = ["PID", "Name", "CPU%", "Mem%", "User"]
+
+# Top row: spacious CPU & Memory overview
+[[row]]
+ratio = 32
+  [[row.child]]
+  type = "cpu"
+  ratio = 55
+  [[row.child]]
+  type = "mem"
+  ratio = 45
+
+# Bottom row: wide, easy-to-read process table
+[[row]]
+ratio = 68
+  [[row.child]]
+  type = "proc"
+
+[styles.widgets]
+border_color = "Dark Gray"
+selected_border_color = "Blue"
+widget_title = { color = "Light Blue", bold = true }
+text = { color = "White" }
+selected_text = { color = "Black", bg_color = "Blue", bold = true }
+disabled_text = { color = "Dark Gray" }
+
+[styles.tables]
+headers = { color = "Light Cyan", bold = true }
+
+[styles.graphs]
+graph_color = "Dark Gray"
+legend_text = { color = "Gray" }
+
+[styles.cpu]
+all_entry_color = "Light Blue"
+avg_entry_color = "Light Yellow"
+cpu_core_colors = [
+    "Blue",
+    "Cyan",
+    "Green",
+    "Yellow",
+    "Magenta",
+    "Light Blue",
+    "Light Cyan",
+    "Light Green",
+]
+
+[styles.memory]
+ram_color = "Light Cyan"
+cache_color = "Yellow"
+swap_color = "Magenta"

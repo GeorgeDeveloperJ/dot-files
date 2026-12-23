@@ -543,12 +543,12 @@ build_plan() {
     fi
     if has_module "system-monitors"; then
         if has_module "core-desktop"; then
-            STOW_PKGS+=(btop fastfetch)
+            STOW_PKGS+=(btop bottom fastfetch)
         else
             STOW_PKGS+=(btop fastfetch-server)
         fi
         if [[ "$PKG_MGR" == "pacman" ]]; then
-            PACMAN_PKGS+=(btop fastfetch)
+            PACMAN_PKGS+=(btop bottom fastfetch)
         else
             APT_PKGS+=(btop fastfetch)
         fi
@@ -690,7 +690,7 @@ stow_packages() {
     fi
 
     if has_module "core-desktop"; then
-        mkdir -p "$HOME/.config/hypr" "$HOME/.config/kitty/themes"
+        mkdir -p "$HOME/.config/hypr" "$HOME/.config/kitty/themes" "$HOME/.config/cava/themes"
     fi
 
     stow --restow --ignore="$STOW_IGNORE" --dir="$REPO_DIR" --target="$HOME" "${STOW_PKGS[@]}"
@@ -806,6 +806,14 @@ configure_hyprland_profile() {
         info "Seeding default Noctalia Kitty theme -> $dst_kitty_theme"
         run_cmd mkdir -p "$HOME/.config/kitty/themes"
         run_cmd cp "$seed_kitty_theme" "$dst_kitty_theme"
+    fi
+
+    local seed_cava_theme="$REPO_DIR/profiles/shared/cava-noctalia"
+    local dst_cava_theme="$HOME/.config/cava/themes/noctalia"
+    if [[ -f "$seed_cava_theme" && ! -e "$dst_cava_theme" ]]; then
+        info "Seeding default Noctalia Cava theme -> $dst_cava_theme"
+        run_cmd mkdir -p "$HOME/.config/cava/themes"
+        run_cmd cp "$seed_cava_theme" "$dst_cava_theme"
     fi
 }
 
