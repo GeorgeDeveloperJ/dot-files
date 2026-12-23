@@ -96,22 +96,40 @@ polkit_agent = true
 order = [ "default" ]
 
     [bar.default]
-    margin_ends = "2%"
+    position = "top"
+    thickness = 34
+    margin_edge = 6
+    margin_ends = 10
+    padding = 14
+    widget_spacing = 12
+    background_opacity = 0.86
+    compositor_blur = true
+    concave_edge_corners = false
+    border = "outline_variant"
+    border_width = 1.0
+    radius = 12
+    radius_top_left = 12
+    radius_top_right = 12
+    radius_bottom_left = 12
+    radius_bottom_right = 12
+    shadow = true
     start = [
         "launcher",
-        "group:sysmon",
-        "volume",
+        "workspaces",
         "audio_visualizer",
         "media"
     ]
     center = [
-        "group:center_cluster"
+        "clock"
     ]
     end = [
-        "tray",
+        "privacy",
+        "group:sysmon",
+        "volume",
+        "brightness",
         "network",
         "bluetooth",
-        "brightness",
+        "tray",
         "battery",
         "notifications",
         "control-center"
@@ -119,45 +137,48 @@ order = [ "default" ]
 
     [[bar.default.capsule_group]]
     accordion = true
-    accordion_direction = "end"
+    accordion_direction = "start"
+    border_width = 0.0
     id = "sysmon"
     members = [ "cpu", "ram", "temp" ]
-
-    [[bar.default.capsule_group]]
-    id = "center_cluster"
-    members = [ "clock_hour", "workspaces", "clock_minute" ]
-    padding = 10.0
-    widget_spacing = 12
-
-[widget.clock_hour]
-font_scale = 1.05
-font_weight = 700
-format = "{:%H}  "
-tooltip_format = "{:%A, %d %B %Y}"
-type = "clock"
-
-[widget.clock_minute]
-font_scale = 1.05
-font_weight = 700
-format = "  {:%M}"
-tooltip_format = "{:%A, %d %B %Y}"
-type = "clock"
+    opacity = 0.0
+    padding = 2.0
+    widget_spacing = 10
 
 [widget.workspaces]
-anchor = true
+style = "focus_hint"
+focused_output_only = true
+show_icons = true
+show_labels = true
+type = "workspaces"
 
 [widget.audio_visualizer]
-bands = 12
+bands = 10
+centered = true
 show_when_idle = false
 type = "audio_visualizer"
 
 [widget.media]
+art_size = 18.0
+circular_album_art = true
 hide_when_idle = false
 hide_when_no_media = true
-max_length = 120.0
-min_length = 50.0
+max_length = 220.0
+min_length = 60.0
+show_progress = false
 title_scroll = "on_hover"
 type = "media"
+
+[widget.clock]
+font_scale = 1.02
+font_weight = 600
+format = "{:%a %d %b  ·  %H:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+type = "clock"
+
+[widget.privacy]
+hide_inactive = true
+type = "privacy"
 
 [widget.cpu]
 stat = "cpu_usage"
@@ -171,19 +192,28 @@ type = "sysmon"
 stat = "cpu_temp"
 type = "sysmon"
 
-[widget.tray]
-drawer = true
-hide_passive = true
+[widget.volume]
+peek = true
+type = "volume"
+
+[widget.brightness]
+peek = true
+type = "brightness"
 
 [widget.network]
 peek = true
+type = "network"
 
 [widget.bluetooth]
 hide_when_adapter_off = true
 hide_when_no_connected_device = true
+type = "bluetooth"
+
+[widget.tray]
+drawer = true
+hide_passive = true
+type = "tray"
 
 [widget.notifications]
 hide_when_no_unread = true
-
-[widget.brightness]
-peek = true
+type = "notifications"
