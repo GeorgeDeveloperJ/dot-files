@@ -3,8 +3,12 @@ if [[ -n "${TERM:-}" ]] && command -v infocmp >/dev/null 2>&1; then
   infocmp "$TERM" >/dev/null 2>&1 || export TERM=xterm-256color
 fi
 
-# Run fastfetch before Powerlevel10k instant prompt so output is not captured as an initialization warning
-command -v fastfetch >/dev/null 2>&1 && fastfetch
+# Run fastfetch before Powerlevel10k instant prompt so output is not captured as an initialization warning.
+# Only run on top-level interactive shells (skip nested tmux, Neovim, and IDE terminals).
+if [[ -o interactive && -z "${TMUX:-}" && -z "${NVIM:-}" && -z "${NVIM_LISTEN_ADDRESS:-}" && -z "${VSCODE_PID:-}" && "${TERM_PROGRAM:-}" != "vscode" ]]; then
+  command -v fastfetch >/dev/null 2>&1 && fastfetch
+fi
+alias ff="fastfetch"
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -37,15 +41,8 @@ plugins=(
 source $ZSH/oh-my-zsh.sh
 
 # User environment & PATH
-export PATH="$HOME/.local/bin:$PATH"
-
-# Google Cloud SDK
-if [ -f "$HOME/Downloads/google-cloud-sdk/path.zsh.inc" ]; then
-  . "$HOME/Downloads/google-cloud-sdk/path.zsh.inc"
-fi
-if [ -f "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc" ]; then
-  . "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc"
-fi
+export GOPATH="$HOME/.local/share/go"
+export PATH="$HOME/.local/bin:$GOPATH/bin:$PATH"
 
 # Preferred editor (fallback chain for minimal servers like Proxmox)
 for _editor in nvim vim nano vi; do
@@ -100,8 +97,61 @@ if command -v tailscale >/dev/null 2>&1; then
   unset _ts_sudo
 fi
 
+# PS4 controller (generic DS4, connect without pairing)
+ps4() {
+  local mac="41:60:1B:59:20:B0"
+  if [[ ! -d "/lib/modules/$(uname -r)" ]]; then
+    print -u2 "Warning: running kernel $(uname -r) has no /lib/modules entry (kernel was upgraded); reboot so hid-playstation can load."
+  fi
+
+  bluetoothctl power on >/dev/null || return 1
+
+  local info=""
+  info=$(bluetoothctl info "$mac" 2>/dev/null) || info=""
+  if [[ "$info" == *"Connected: yes"* ]]; then
+    print "PS4 controller ($mac) is already connected."
+    return 0
+  fi
+
+  # Generic DS4 controllers sometimes get stuck with Paired: yes and Bonded: no;
+  # only clear that broken state, keeping healthy Bonded: yes pairings intact.
+  if [[ "$info" == *"Paired: yes"* && "$info" == *"Bonded: no"* ]]; then
+    print "Clearing broken pairing state for $mac..."
+    bluetoothctl remove "$mac" >/dev/null
+    info=""
+  fi
+
+  if [[ -z "$info" ]]; then
+    print "Scanning for PS4 controller ($mac) — hold Share + PS if not flashing..."
+    bluetoothctl --timeout 10 scan on >/dev/null 2>&1 &
+    local scan_pid=$!
+    local i=0
+    while (( i < 20 )); do
+      if bluetoothctl info "$mac" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.5
+      (( i += 1 ))
+    done
+    kill "$scan_pid" 2>/dev/null
+    wait "$scan_pid" 2>/dev/null
+    bluetoothctl scan off >/dev/null 2>&1
+  fi
+
+  if ! bluetoothctl info "$mac" >/dev/null 2>&1; then
+    print -u2 "PS4 controller ($mac) not found. Put it in pairing mode (Share + PS) and try again."
+    return 1
+  fi
+
+  bluetoothctl trust "$mac" >/dev/null
+  bluetoothctl connect "$mac"
+}
+alias ps4-off="bluetoothctl disconnect 41:60:1B:59:20:B0"
+
 # Powerlevel10k configuration
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+export PATH="$HOME/.cargo/bin:$PATH"
 
 # Machine-local overrides
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
