@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Setup and configure Tailscale on Arch Linux.
-# Integrates with systemd, NetworkManager, and firewalld.
+# Setup and configure Tailscale on Arch Linux and Debian/Ubuntu servers.
+# Integrates with systemd, and firewalld when active.
 
 set -euo pipefail
 
@@ -13,7 +13,16 @@ echo "==> Requesting sudo privileges..."
 sudo -v
 
 echo "==> Ensuring tailscale is installed..."
-sudo pacman -S --needed --noconfirm tailscale
+if command -v tailscale >/dev/null 2>&1; then
+    echo "    tailscale is already installed."
+elif command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed --noconfirm tailscale
+elif command -v apt-get >/dev/null 2>&1; then
+    curl -fsSL https://tailscale.com/install.sh | sh
+else
+    echo "ERROR: Unsupported package manager (expected pacman or apt-get)." >&2
+    exit 1
+fi
 
 echo "==> Enabling and starting tailscaled service..."
 sudo systemctl enable --now tailscaled
@@ -31,7 +40,7 @@ else
 fi
 
 # Ensure firewalld trusts tailscale0 if firewalld is active
-if systemctl is-active --quiet firewalld; then
+if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
     echo "==> Ensuring tailscale0 interface is trusted in firewalld..."
     sudo firewall-cmd --permanent --zone=trusted --add-interface=tailscale0 || true
     sudo firewall-cmd --reload
