@@ -323,7 +323,7 @@ available_modules() {
 module_label() {
     case "$1" in
         core-desktop)     echo "core-desktop      | Hyprland + Noctalia + UWSM + Kitty + SDDM + imv/mpv/zathura" ;;
-        shell-core)       echo "shell-core        | Zsh + Oh My Zsh/p10k + Git + tmux + bat" ;;
+        shell-core)       echo "shell-core        | Zsh + Oh My Zsh/p10k + Git + tmux + bat + xclip/xauth" ;;
         neovim-dev)       echo "neovim-dev        | Neovim (LazyVim) + ripgrep + fd + dev CLI tools" ;;
         ssh-client)       echo "ssh-client        | OpenSSH client + ~/.ssh/config (homelab/laila-pve/sabrina/dev-agents)" ;;
         system-monitors)  echo "system-monitors   | btop + fastfetch (or fastfetch-server on headless hosts)" ;;
@@ -518,7 +518,7 @@ build_plan() {
         if [[ "$PKG_MGR" == "pacman" ]]; then
             PACMAN_PKGS+=(zsh git tmux bat)
         else
-            APT_PKGS+=(zsh git tmux bat curl ca-certificates kitty-terminfo)
+            APT_PKGS+=(zsh git tmux bat curl ca-certificates kitty-terminfo xclip xauth)
         fi
     fi
     if has_module "neovim-dev"; then
@@ -536,7 +536,7 @@ build_plan() {
             STOW_PKGS+=(ssh)
         fi
         if [[ "$PKG_MGR" == "pacman" ]]; then
-            PACMAN_PKGS+=(openssh)
+            PACMAN_PKGS+=(openssh xorg-xauth)
         else
             APT_PKGS+=(openssh-client)
         fi

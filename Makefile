@@ -74,7 +74,7 @@ sync-servers:
 				failed+=("$$host"); \
 			fi; \
 		else \
-			if ! ssh -o ConnectTimeout=5 -o BatchMode=yes "$$host" \
+			if ! ssh -x -o ConnectTimeout=5 -o BatchMode=yes "$$host" \
 				'if [ -d "$$HOME/.dotfiles" ]; then make -C "$$HOME/.dotfiles" update; else echo ":: Skipping ($$HOME/.dotfiles not found on '"$$host"')"; fi'; then \
 				failed+=("$$host"); \
 			fi; \

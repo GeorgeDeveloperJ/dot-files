@@ -55,9 +55,9 @@ Run `make` inside `~/.dotfiles` to view all targets for the auto-detected host p
 
 | Module | Stow Packages | Key Software |
 | --- | --- | --- |
-| `shell-core` | `zsh`, `git`, `tmux` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Git, zero-dependency `tmux` (`Ctrl-a`), `bat` (`batcat` symlinked as `bat` on Debian/Ubuntu) |
+| `shell-core` | `zsh`, `git`, `tmux` | Zsh (Oh My Zsh + Powerlevel10k + plugins), Git, zero-dependency `tmux` (`Ctrl-a`, clipboard enabled), `bat` (`batcat` symlinked as `bat` on Debian/Ubuntu), `xclip` + `xauth` on `apt` hosts |
 | `neovim-dev` | `nvim` | Neovim (LazyVim), `ripgrep`, `fd` (`fdfind` symlinked as `fd` on Debian/Ubuntu), plus `yazi`/`reflector` on Arch or `unzip`/`gcc` on `apt` |
-| `ssh-client` | `ssh` | OpenSSH client and `~/.ssh/config` (skipped automatically when running as `root` on Proxmox `/etc/pve`) |
+| `ssh-client` | `ssh` | OpenSSH client, `xorg-xauth` (Arch), and `~/.ssh/config` with X11 clipboard forwarding (`ForwardX11` / `ForwardX11Trusted`, skipped as `root` on Proxmox `/etc/pve`) |
 | `system-monitors` | `btop`, `fastfetch` / `fastfetch-server` | `btop`, `fastfetch` (`fastfetch-server` auto-detects distro logo and shows CPU/RAM/disk/IP on headless hosts) |
 | `core-desktop` *(Arch)* | `hyprland`, `noctalia`, `uwsm`, `kitty` | Hyprland, Noctalia, UWSM, Kitty, SDDM, `wl-clipboard`, `gnome-keyring`, `trash-cli`, `hyprpicker`, `ydotool`, `bluez-utils`, `imv`, `mpv`, `zathura` |
 | `audio-visuals` *(Arch)* | `cava` | `cava`, `pavucontrol`, `waywallen` (AUR) |
